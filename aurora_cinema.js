@@ -1,10 +1,14 @@
 /*!
  * AURORA CINEMA — premium interface for Lampa
- * Version: 2.0.0
+ * Version: 3.0.0
  *
- * Самостоятельный полноэкранный интерфейс для Lampa: главная с динамическим
- * hero-баннером, каталог с фильтрами и бесконечной подгрузкой, поиск с
- * экранной клавиатурой, пользовательские коллекции, избранное и история.
+ * Интерфейс, встроенный в саму Lampa (без отдельного меню):
+ *  - оформление AURORA для штатного главного меню, шапки, карточек, рядов,
+ *    страницы фильма (кинофон, логотип вместо названия, студии), селектов и настроек;
+ *  - «Главная» Lampa заменяется главной AURORA (динамический баннер, ряды);
+ *  - пункты главного меню «Фильмы», «Сериалы», «Аниме», «Мультфильмы», «Поиск»
+ *    открывают экраны AURORA (фильтры, сортировка, подгрузка, экранная клавиатура);
+ *  - в главное меню Lampa добавлен пункт «Коллекции».
  *
  * Данные: TMDB через встроенные в Lampa Lampa.TMDB / Lampa.Reguest
  * (учитываются прокси TMDB из настроек Lampa). Избранное, история и
@@ -20,7 +24,7 @@
     if (window.aurora_cinema_ready) return;
     window.aurora_cinema_ready = true;
 
-    var VERSION   = '2.0.0';
+    var VERSION   = '3.0.0';
     var COMPONENT = 'aurora_cinema';
     var NS        = 'aurora_';
 
@@ -155,7 +159,7 @@
     function storageField(name, def) {
         try {
             var v = Lampa.Storage.field(name);
-            return v === undefined || v === null || v === '' ? def : v;
+            return v === undefined || v === null || v === '' || v === 'undefined' || v === 'null' ? def : v;
         } catch (e) { return def; }
     }
 
@@ -200,7 +204,10 @@
             set_autoplay_descr: 'Перелистывать главный баннер каждые 10 секунд', genres_movie: 'Жанры фильмов',
             genres_tv: 'Жанры сериалов', no_source: 'Раздел недоступен: нет ответа от TMDB. Проверьте сеть или прокси TMDB в настройках Lampa.',
             page_of: 'Стр. {a} из {b}', now: 'Сейчас', sort_title: 'По названию', sort_manual: 'Вручную', sort_added: 'По дате добавления',
-            exit_hint: 'Назад ещё раз — меню', person: 'Персона', recent: 'Недавние', trending: 'В тренде'
+            exit_hint: 'Назад ещё раз — меню', person: 'Персона', recent: 'Недавние', trending: 'В тренде',
+            set_theme: 'Оформление AURORA', set_theme_descr: 'Стиль AURORA для всей Lampa: меню, шапка, карточки, страница фильма',
+            set_main: 'Главная AURORA', set_main_descr: 'Пункт «Главная» и стартовый экран Lampa открывают главную AURORA',
+            set_menu: 'Разделы меню в стиле AURORA', set_menu_descr: '«Фильмы», «Сериалы», «Аниме», «Мультфильмы» и «Поиск» из главного меню открывают экраны AURORA'
         },
         en: {
             home: 'Home', search: 'Search', movies: 'Movies', tv: 'TV Shows', cartoons: 'Animation',
@@ -238,7 +245,10 @@
             set_autoplay_descr: 'Rotate the hero banner every 10 seconds', genres_movie: 'Movie genres',
             genres_tv: 'TV genres', no_source: 'Section unavailable: TMDB did not respond. Check your network or the TMDB proxy in Lampa settings.',
             page_of: 'Page {a} of {b}', now: 'Now', sort_title: 'By title', sort_manual: 'Manual', sort_added: 'Recently added',
-            exit_hint: 'Press Back again for menu', person: 'Person', recent: 'Recent', trending: 'Trending'
+            exit_hint: 'Press Back again for menu', person: 'Person', recent: 'Recent', trending: 'Trending',
+            set_theme: 'AURORA look', set_theme_descr: 'AURORA style for all of Lampa: menu, header, cards, title page',
+            set_main: 'AURORA home', set_main_descr: 'The “Home” item and the start screen open the AURORA home',
+            set_menu: 'AURORA menu sections', set_menu_descr: 'Movies, TV, Anime, Animation and Search from the main menu open AURORA screens'
         }
     };
 
@@ -298,11 +308,6 @@
         return '<svg class="aur-ico ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICON_PATHS[name] || '') + '</svg>';
     }
 
-    var LOGO = '<svg class="aur-logo__mark" viewBox="0 0 48 48" aria-hidden="true"><defs>' +
-        '<linearGradient id="aurLogoG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ef2d0"/><stop offset=".5" stop-color="#5b8cff"/><stop offset="1" stop-color="#b36bff"/></linearGradient></defs>' +
-        '<path d="M6 34c6-14 12-22 18-22s12 8 18 22" fill="none" stroke="url(#aurLogoG)" stroke-width="4" stroke-linecap="round"/>' +
-        '<path d="M12 38c4-8 8-12 12-12s8 4 12 12" fill="none" stroke="url(#aurLogoG)" stroke-width="3" stroke-linecap="round" opacity=".65"/>' +
-        '<circle cx="24" cy="12" r="3" fill="#fff"/></svg>';
 
     /* ==================================================================
      *  Дизайн-система AURORA
@@ -312,64 +317,35 @@
      * ================================================================== */
 
     var CSS = [
-        'body.aurora--active .head,body.aurora--active .wrap__left,body.aurora--active .navigation-bar{display:none!important}',
-        'body.aurora--active .wrap__content{padding-top:0!important;transform:none!important}',
-        'body.aurora--active .background{opacity:0!important}',
-
-        '.aur-root{',
-        'position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;background:var(--aur-bg);color:var(--aur-text);z-index:1;',
-        'font-family:"Manrope","Segoe UI","Roboto","Helvetica Neue",Arial,sans-serif;font-size:.74em;line-height:1.35;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}',
-        '.aur-root.aur-yield{visibility:hidden}',
-        '.aur-root *{box-sizing:border-box}',
-        '.aur-ico{width:1.5em;height:1.5em;flex-shrink:0;display:block}',
-
-        /* ---- Фон: кадр + aurora glow ---- */
-        '.aur-bg{position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;overflow:hidden;pointer-events:none}',
-        '.aur-bg__img{position:absolute;left:0;top:0;width:100%;height:100%;background-size:cover;background-position:50% 20%;opacity:0;transition:opacity .9s ease}',
-        '.aur-bg__img.is-on{opacity:.55}',
-        '.aur-bg__shade{position:absolute;left:0;top:0;right:0;bottom:0;background:linear-gradient(90deg,rgba(4,5,13,.97) 0%,rgba(4,5,13,.82) 32%,rgba(4,5,13,.35) 70%,rgba(4,5,13,.55) 100%),linear-gradient(0deg,rgba(4,5,13,1) 0%,rgba(4,5,13,.6) 38%,rgba(4,5,13,0) 70%)}',
-        '.aur-glow{position:absolute;border-radius:50%;opacity:.38;will-change:transform}',
-        '.aur-glow--a{width:60em;height:40em;left:-14em;top:-22em;background:radial-gradient(closest-side,rgba(46,242,196,.55),rgba(46,242,196,0))}',
-        '.aur-glow--b{width:70em;height:44em;right:-20em;top:-18em;background:radial-gradient(closest-side,rgba(155,107,255,.6),rgba(155,107,255,0))}',
-        '.aur-glow--c{width:56em;height:36em;left:30%;bottom:-26em;background:radial-gradient(closest-side,rgba(79,141,255,.45),rgba(79,141,255,0))}',
-        '.aur-fx-high .aur-glow--a{animation:aurDriftA 26s ease-in-out infinite alternate}',
-        '.aur-fx-high .aur-glow--b{animation:aurDriftB 32s ease-in-out infinite alternate}',
-        '.aur-fx-high .aur-glow--c{animation:aurDriftC 38s ease-in-out infinite alternate}',
+        /* ---- Сцена (кинофон за интерфейсом Lampa) ---- */
+        '.aurora-stage{position:fixed;left:0;top:0;right:0;bottom:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .6s ease;overflow:hidden}',
+        'body.aurora-theme .aurora-stage{opacity:1}',
+        '.aurora-stage__img{position:absolute;left:0;top:0;width:100%;height:100%;background-size:cover;background-position:50% 20%;opacity:0;transition:opacity .9s ease}',
+        '.aurora-stage__img.is-on{opacity:1}',
+        '.aurora-stage__shade{position:absolute;left:0;top:0;right:0;bottom:0;opacity:0;transition:opacity .6s;background:linear-gradient(90deg,rgba(4,5,13,.96) 0%,rgba(4,5,13,.78) 30%,rgba(4,5,13,.25) 62%,rgba(4,5,13,.45) 100%),linear-gradient(0deg,rgba(4,5,13,1) 0%,rgba(4,5,13,.55) 32%,rgba(4,5,13,0) 62%)}',
+        '.aurora-stage.is-active .aurora-stage__shade{opacity:1}',
+        '.aurora-glow{position:absolute;border-radius:50%;opacity:.34}',
+        '.aurora-glow--a{width:60em;height:40em;left:-14em;top:-22em;background:radial-gradient(closest-side,rgba(46,242,196,.55),rgba(46,242,196,0))}',
+        '.aurora-glow--b{width:70em;height:44em;right:-20em;top:-18em;background:radial-gradient(closest-side,rgba(155,107,255,.6),rgba(155,107,255,0))}',
+        '.aurora-glow--c{width:56em;height:36em;left:30%;bottom:-26em;background:radial-gradient(closest-side,rgba(79,141,255,.45),rgba(79,141,255,0))}',
+        'body.aurora-fx-high .aurora-glow--a{animation:aurDriftA 26s ease-in-out infinite alternate}',
+        'body.aurora-fx-high .aurora-glow--b{animation:aurDriftB 32s ease-in-out infinite alternate}',
+        'body.aurora-fx-high .aurora-glow--c{animation:aurDriftC 38s ease-in-out infinite alternate}',
         '@keyframes aurDriftA{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(12em,6em,0) scale(1.15)}}',
         '@keyframes aurDriftB{0%{transform:translate3d(0,0,0) scale(1.1)}100%{transform:translate3d(-14em,8em,0) scale(.95)}}',
         '@keyframes aurDriftC{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-10em,-6em,0)}}',
-        '.aur-fx-lite .aur-glow,.aur-nobg .aur-bg__img{display:none}',
+        'body.aurora-fx-lite .aurora-glow{display:none}',
+        'body.aurora-theme.aurora-stage-on .background{opacity:.25}',
 
-        /* ---- Каркас ---- */
-        '.aur-shell{position:absolute;left:0;top:0;right:0;bottom:0;z-index:2}',
-        '.aur-side{position:absolute;left:0;top:0;bottom:0;width:6.6em;z-index:5;padding:1.6em .9em;display:flex;flex-direction:column;',
-        'background:linear-gradient(180deg,rgba(9,13,36,.88),rgba(5,7,20,.9));border-right:1px solid var(--aur-line);transition:width .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}',
-        '.aur-fx-high .aur-side{background:linear-gradient(180deg,rgba(14,20,52,.55),rgba(6,9,26,.62));-webkit-backdrop-filter:blur(22px) saturate(140%);backdrop-filter:blur(22px) saturate(140%)}',
-        '.aur-root.is-side .aur-side{width:21em;box-shadow:2em 0 6em rgba(0,0,0,.6)}',
-        '.aur-logo{display:flex;align-items:center;height:3.2em;margin:0 0 1.6em .35em;white-space:nowrap;overflow:hidden}',
-        '.aur-logo__mark{width:3.1em;height:3.1em;flex-shrink:0;filter:drop-shadow(0 0 .6em rgba(46,230,255,.55))}',
-        '.aur-logo__text{margin-left:.9em;opacity:0;transition:opacity .2s}',
-        '.aur-root.is-side .aur-logo__text{opacity:1}',
-        '.aur-logo__name{font-family:"Unbounded","Manrope",sans-serif;font-weight:700;font-size:1.25em;letter-spacing:.32em;background:var(--aur-grad);-webkit-background-clip:text;background-clip:text;color:transparent}',
-        '.aur-logo__sub{font-size:.68em;letter-spacing:.62em;color:var(--aur-dim);margin-top:.15em}',
-        '.aur-side__list{flex-grow:1;overflow:hidden;position:relative}',
-        '.aur-side__track{position:relative}',
-        '.aur-nav{display:flex;align-items:center;height:3.25em;padding:0 1.15em;margin-bottom:.22em;border-radius:1em;color:var(--aur-dim);white-space:nowrap;position:relative;cursor:pointer}',
-        '.aur-nav__text{margin-left:1.15em;font-size:1.08em;font-weight:600;opacity:0;transition:opacity .18s}',
-        '.aur-root.is-side .aur-nav__text{opacity:1}',
-        '.aur-nav.is-current{color:#fff}',
-        '.aur-nav.is-current:before{content:"";position:absolute;left:-.9em;top:.75em;bottom:.75em;width:.26em;border-radius:0 .3em .3em 0;background:var(--aur-grad);box-shadow:0 0 1em rgba(46,230,255,.8)}',
-        '.aur-nav.aur-focus{color:#050714;background:linear-gradient(120deg,#c9fff2 0%,#bcd3ff 50%,#e3d2ff 100%);box-shadow:0 .4em 2em rgba(79,141,255,.45)}',
-        '.aur-side__sep{height:1px;margin:.7em 1em;background:var(--aur-line)}',
-
-        '.aur-stage{position:absolute;left:6.6em;top:0;right:0;bottom:0}',
-        '.aur-top{position:absolute;left:0;top:0;right:0;height:6.2em;padding:1.5em 3em 0 2.6em;display:flex;align-items:center;z-index:4;background:linear-gradient(180deg,rgba(4,5,13,.94) 0%,rgba(4,5,13,.7) 60%,rgba(4,5,13,0) 100%)}',
-        '.aur-main.is-hero + .aur-top,.aur-stage.is-hero .aur-top{background:linear-gradient(180deg,rgba(4,5,13,.75) 0%,rgba(4,5,13,0) 100%)}',
-        '.aur-top__titles{flex-grow:1;min-width:0}',
-        '.aur-top__title{font-family:"Unbounded","Manrope",sans-serif;font-size:1.75em;font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-        '.aur-top__sub{color:var(--aur-dim);font-size:.95em;margin-top:.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-        '.aur-top__actions{display:flex;align-items:center;flex-shrink:0;margin-left:1.5em}',
-        '.aur-top__clock{margin-left:1.6em;padding:.15em .6em;border-radius:.7em;background:rgba(4,5,13,.55);font-size:1.35em;font-weight:700;letter-spacing:.06em;color:var(--aur-dim);font-variant-numeric:tabular-nums}',
+        /* ---- Экран AURORA внутри активности Lampa ---- */
+        '.aur-root{position:relative;width:100%;overflow:hidden;color:var(--aur-text);',
+        'font-family:"Manrope","Segoe UI","Roboto","Helvetica Neue",Arial,sans-serif;font-size:.74em;line-height:1.35;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}',
+        '.aur-root *{box-sizing:border-box}',
+        '.aur-ico{width:1.5em;height:1.5em;flex-shrink:0;display:block}',
+        '.aur-bar{position:absolute;left:0;top:0;right:0;height:4.6em;padding:.6em 3em 0 2.6em;display:none;align-items:center;z-index:4}',
+        '.aur-root.has-bar .aur-bar{display:flex}',
+        '.aur-bar__sub{flex-grow:1;min-width:0;color:var(--aur-dim);font-size:1.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+        '.aur-bar__actions{display:flex;align-items:center;flex-shrink:0;margin-left:1.5em}',
         '.aur-act{display:flex;align-items:center;height:2.9em;padding:0 1.15em;margin-left:.6em;border-radius:1.45em;background:var(--aur-glass);border:1px solid var(--aur-line);color:var(--aur-text);white-space:nowrap;cursor:pointer;max-width:20em}',
         '.aur-act .aur-ico{width:1.25em;height:1.25em}',
         '.aur-act__label{margin-left:.55em;font-weight:600;overflow:hidden;text-overflow:ellipsis}',
@@ -377,17 +353,21 @@
         '.aur-act.is-on{border-color:rgba(46,242,196,.55)}',
         '.aur-act.aur-focus{background:#fff;color:#050714;border-color:#fff;box-shadow:0 0 0 .2em rgba(46,230,255,.5),0 .5em 2em rgba(79,141,255,.5)}',
         '.aur-act.aur-focus .aur-act__value{color:#4b2bd6}',
-
-        '.aur-main{position:absolute;left:0;top:6.2em;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}',
+        '.aur-main{position:absolute;left:0;top:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}',
+        '.aur-root.has-bar .aur-main{top:4.6em}',
         '.aur-main::-webkit-scrollbar,.aur-track::-webkit-scrollbar,.aur-pane::-webkit-scrollbar{display:none}',
-        '.aur-main.is-hero{top:0}',
+        '.aur-nav-row{margin-top:0}',
+        '.aur-chip--nav{height:3em;padding:0 1.4em;font-weight:700}',
+        '.aur-chip--nav .aur-ico{width:1.3em;height:1.3em;opacity:1;color:var(--aur-teal)}',
+        '.aur-chip--nav.aur-focus .aur-ico{color:#4b2bd6}',
         '.aur-page{padding:0 0 6em 0;opacity:1}',
+        '.aur-root.is-home .aur-page{padding-top:0}',
         '.aur-page--fill{height:100%;padding-bottom:0}',
         '.aur-fx-high .aur-page.is-enter,.aur-fx-balanced .aur-page.is-enter{animation:aurPageIn .45s cubic-bezier(.2,.8,.2,1) both}',
         '@keyframes aurPageIn{0%{opacity:0;transform:translate3d(0,1.5em,0)}100%{opacity:1;transform:none}}',
 
         /* ---- Hero ---- */
-        '.aur-hero{position:relative;height:36em;padding:9.5em 3em 0 2.6em;max-width:62em}',
+        '.aur-hero{position:relative;min-height:27em;padding:3.2em 3em 1.2em 2.6em;max-width:62em}',
         '.aur-hero__kicker{display:inline-flex;align-items:center;font-size:.85em;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--aur-teal)}',
         '.aur-hero__kicker:before{content:"";width:2.2em;height:.18em;margin-right:.8em;border-radius:.1em;background:var(--aur-grad)}',
         '.aur-hero__title{font-family:"Unbounded","Manrope",sans-serif;font-size:3.4em;font-weight:800;line-height:1.08;margin:.32em 0 .3em;letter-spacing:-.01em;',
@@ -512,9 +492,71 @@
         '.aur-fx-lite .aur-card__media{box-shadow:none}',
         '.aur-fx-lite .aur-bg__img{transition:none}',
 
+        /* ==== Тема AURORA для штатного интерфейса Lampa ==== */
+        'body.aurora-theme{background:#04050d}',
+        'body.aurora-theme .background__fade{background:#04050d}',
+
+        /* главное меню */
+        'body.aurora-theme .wrap__left{background:linear-gradient(180deg,rgba(10,15,40,.94),rgba(5,7,20,.96));border-right:1px solid var(--aur-line);box-shadow:1.5em 0 4em rgba(0,0,0,.45)}',
+        'body.aurora-theme.aurora-fx-high .wrap__left{background:linear-gradient(180deg,rgba(14,20,52,.62),rgba(6,9,26,.7));-webkit-backdrop-filter:blur(20px) saturate(140%);backdrop-filter:blur(20px) saturate(140%)}',
+        'body.aurora-theme .menu__item{color:var(--aur-dim);border-radius:1.1em;transition:background-color .15s,color .15s}',
+        'body.aurora-theme .menu__item.focus,body.aurora-theme .menu__item.traverse,body.aurora-theme .menu__item.hover{background:var(--aur-grad-light);color:#050714;box-shadow:0 .4em 1.8em rgba(79,141,255,.45)}',
+        'body.aurora-theme .menu__item.focus .menu__ico [stroke],body.aurora-theme .menu__item.traverse .menu__ico [stroke],body.aurora-theme .menu__item.hover .menu__ico [stroke]{stroke:#050714}',
+        'body.aurora-theme .menu__item.focus .menu__ico [fill],body.aurora-theme .menu__item.traverse .menu__ico [fill],body.aurora-theme .menu__item.hover .menu__ico [fill]{fill:#050714}',
+        'body.aurora-theme .menu__item.focus .menu__ico [fill="none"],body.aurora-theme .menu__item.traverse .menu__ico [fill="none"],body.aurora-theme .menu__item.hover .menu__ico [fill="none"]{fill:none}',
+        'body.aurora-theme .menu__text{font-weight:600}',
+        'body.aurora-theme .menu__split{border-top-color:var(--aur-line)}',
+
+        /* шапка */
+        'body.aurora-theme .head__body{background:linear-gradient(180deg,rgba(4,5,13,.92) 0%,rgba(4,5,13,.55) 70%,rgba(4,5,13,0) 100%)}',
+        'body.aurora-theme .head__title{font-weight:700;letter-spacing:.02em}',
+        'body.aurora-theme .head__action{border-radius:50%;transition:background-color .15s}',
+        'body.aurora-theme .head__action.focus,body.aurora-theme .head__action.hover{background:var(--aur-grad-light);color:#050714;box-shadow:0 0 0 .15em rgba(46,230,255,.45)}',
+        'body.aurora-theme .head__logo-icon img{filter:drop-shadow(0 0 .5em rgba(46,230,255,.6)) hue-rotate(140deg)}',
+
+        /* ряды и карточки Lampa */
+        'body.aurora-theme .items-line__title{font-weight:800;letter-spacing:.01em}',
+        'body.aurora-theme .items-line__title:before{content:"";display:inline-block;width:.3em;height:.9em;margin-right:.55em;border-radius:.2em;background:var(--aur-grad);vertical-align:-.08em}',
+        'body.aurora-theme .card__view{border-radius:1.1em}',
+        'body.aurora-theme .card__img{border-radius:1.1em}',
+        'body.aurora-theme .card.focus .card__view::after,body.aurora-theme .card.hover .card__view::after{border-color:#fff;border-radius:1.5em;box-shadow:0 0 0 .2em rgba(46,230,255,.55),0 1em 2.6em rgba(155,107,255,.5)}',
+        'body.aurora-theme .card__vote{background:rgba(4,5,13,.8);border-radius:.5em;border:1px solid rgba(46,242,196,.4)}',
+        'body.aurora-theme .card--tv .card__type{background:#8b5cf6}',
+        'body.aurora-theme .card__title{font-weight:700}',
+
+        /* кнопки */
+        'body.aurora-theme .full-start__button{background:rgba(16,22,52,.6);border:1px solid var(--aur-line);border-radius:1.4em}',
+        'body.aurora-theme .full-start__button.focus{background:var(--aur-grad-light);color:#050714;border-color:transparent;box-shadow:0 0 0 .18em rgba(46,230,255,.55),0 .8em 2.4em rgba(155,107,255,.5)}',
+        'body.aurora-theme .simple-button,body.aurora-theme .button{border-radius:1.2em}',
+        'body.aurora-theme .simple-button.focus,body.aurora-theme .button.focus{background:var(--aur-grad-light);color:#050714}',
+
+        /* страница фильма */
+        'body.aurora-theme .full-start-new.aur-full{min-height:calc(100vh - 6em);display:flex;flex-direction:column;justify-content:flex-end}',
+        'body.aurora-theme .aur-full .full-start-new__left{display:none}',
+        'body.aurora-theme .aur-full .full-start-new__right{max-width:48em}',
+        'body.aurora-theme .aur-full .full-start-new__title{font-weight:800;text-shadow:0 .1em 1.2em rgba(0,0,0,.6)}',
+        'body.aurora-theme .aur-full .full-start-new__title.aur-has-logo{margin-bottom:.6em}',
+        '.aur-full__logo{display:block;max-width:22em;max-height:7.5em;width:auto;height:auto;filter:drop-shadow(0 .2em .8em rgba(0,0,0,.65))}',
+        '.aur-full__type{display:inline-block;padding:.1em .6em;margin-right:.6em;border-radius:.5em;background:linear-gradient(120deg,rgba(46,242,196,.3),rgba(155,107,255,.35));border:1px solid rgba(46,242,196,.45);color:#fff;font-weight:700}',
+        '.aur-full__studios{display:flex;flex-wrap:wrap;align-items:center;margin:.2em 0 .9em}',
+        '.aur-studio{display:flex;align-items:center;height:2.2em;padding:.3em .8em;margin:0 .6em .4em 0;border-radius:1.1em;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}',
+        '.aur-studio img{max-height:1.5em;max-width:7em;filter:brightness(0) invert(1)}',
+        '.aur-studio.is-text{font-weight:700;font-size:.9em}',
+        '.aur-full__descr{max-width:42em;margin:.8em 0 .4em;font-size:1.05em;line-height:1.5;color:rgba(232,236,255,.78);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}',
+        'body.aurora-theme .aur-full .full-start__rate{border-radius:.6em}',
+        'body.aurora-theme .aur-full .full-start-new__details{color:rgba(232,236,255,.8)}',
+
+        /* выпадающие списки, настройки, модальные окна */
+        'body.aurora-theme .selectbox__content,body.aurora-theme .settings__content,body.aurora-theme .modal__content{background:linear-gradient(180deg,#0d1334,#070a1d);border-left:1px solid var(--aur-line)}',
+        'body.aurora-theme .modal__content{border:1px solid var(--aur-line);border-radius:1.4em}',
+        'body.aurora-theme .selectbox-item.focus,body.aurora-theme .settings-folder.focus,body.aurora-theme .settings-param.focus{background:var(--aur-grad-light)!important;color:#050714}',
+        'body.aurora-theme .selectbox-item.focus .selectbox-item__subtitle,body.aurora-theme .settings-param.focus .settings-param__descr,body.aurora-theme .settings-param.focus .settings-param__value{color:#2a2f55;opacity:1}',
+        'body.aurora-theme .settings-folder.focus .settings-folder__icon svg,body.aurora-theme .settings-folder.focus .settings-folder__icon img{filter:invert(1)}',
+        'body.aurora-theme .noty{background:linear-gradient(120deg,#2ef2c4,#4f8dff 55%,#9b6bff);color:#04050d;font-weight:700}',
+
         /* ---- Мобильные / узкие экраны ---- */
-        '@media (max-width:900px){.aur-root{font-size:.66em}.aur-hero{height:30em;padding-top:7em}.aur-hero__title{font-size:2.4em}.aur-kb{width:24em}.aur-top__clock{display:none}}',
-        '@media (max-width:640px){.aur-search{flex-direction:column}.aur-kb{width:100%}.aur-pane{margin-left:0;margin-top:1em}.aur-top__actions{overflow:hidden}}'
+        '@media (max-width:900px){.aur-root{font-size:.66em}.aur-hero{min-height:22em;padding-top:2em}.aur-hero__title{font-size:2.4em}.aur-kb{width:24em}}',
+        '@media (max-width:640px){.aur-search{flex-direction:column}.aur-kb{width:100%}.aur-pane{margin-left:0;margin-top:1em}.aur-bar__actions{overflow:hidden}}'
     ].join('\n');
 
     var FONTS_URL = 'https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@700;800&display=swap';
@@ -526,7 +568,8 @@
         'aur-violet': '#9b6bff', 'aur-blue': '#4f8dff', 'aur-cyan': '#2ee6ff', 'aur-teal': '#2ef2c4',
         'aur-text': '#eef1ff', 'aur-dim': 'rgba(222,228,255,.66)', 'aur-faint': 'rgba(222,228,255,.38)',
         'aur-glass': 'rgba(16,22,52,.55)', 'aur-glass-solid': 'rgba(12,17,42,.92)', 'aur-line': 'rgba(160,180,255,.14)',
-        'aur-grad': 'linear-gradient(120deg,#2ef2c4 0%,#4f8dff 45%,#9b6bff 100%)'
+        'aur-grad': 'linear-gradient(120deg,#2ef2c4 0%,#4f8dff 45%,#9b6bff 100%)',
+        'aur-grad-light': 'linear-gradient(120deg,#c9fff2 0%,#bcd3ff 50%,#e3d2ff 100%)'
     };
 
     function compileCss(css) {
@@ -1060,7 +1103,7 @@
     }
 
     /* ==================================================================
-     *  Настройки отображения
+     *  Настройки
      * ================================================================== */
 
     function resolveFx() {
@@ -1076,30 +1119,69 @@
         return v === true || v === 'true';
     }
 
-    var NAV = [
-        { id: 'home', icon: 'home' },
-        { id: 'search', icon: 'search' },
-        { id: 'movies', icon: 'movies', page: 'catalog' },
-        { id: 'tv', icon: 'tv', page: 'catalog' },
-        { id: 'cartoons', icon: 'cartoons', page: 'catalog' },
-        { id: 'anime', icon: 'anime', page: 'catalog' },
-        { id: 'popular', icon: 'popular', page: 'catalog' },
-        { id: 'fresh', icon: 'fresh', page: 'catalog' },
-        { id: 'top', icon: 'top', page: 'catalog' },
-        { id: 'genres', icon: 'genres' },
-        { sep: true },
-        { id: 'collections', icon: 'collections' },
-        { id: 'favorites', icon: 'favorites' },
-        { id: 'history', icon: 'history' },
-        { sep: true },
-        { id: 'settings', icon: 'settings', external: true },
-        { id: 'lampa_menu', icon: 'menu', external: true }
-    ];
+    function themeOn() { return boolSetting(NS + 'theme', true); }
 
     var PAGES = {};
 
     /* ==================================================================
-     *  Приложение: каркас, фокус, навигация по страницам
+     *  Сцена: чёткий кинематографический фон поверх размытого фона Lampa
+     *  (общая для экранов AURORA и страницы фильма Lampa)
+     * ================================================================== */
+
+    var Stage = {
+        el: null,
+        layers: [],
+        cur: 0,
+        url: '',
+        token: 0,
+        build: function () {
+            if (this.el) return;
+            this.el = dom('<div class="aurora-stage"><div class="aurora-stage__img"></div><div class="aurora-stage__img"></div>' +
+                '<div class="aurora-stage__shade"></div><div class="aurora-glow aurora-glow--a"></div><div class="aurora-glow aurora-glow--b"></div><div class="aurora-glow aurora-glow--c"></div></div>');
+            this.layers = toArray(this.el.querySelectorAll('.aurora-stage__img'));
+            var bg = document.querySelector('.background');
+            if (bg && bg.parentNode) bg.parentNode.insertBefore(this.el, bg.nextSibling);
+            else document.body.insertBefore(this.el, document.body.firstChild);
+        },
+        set: function (url) {
+            if (!this.el || !themeOn() || !boolSetting(NS + 'bg', true)) return;
+            if (!url) { this.clear(); return; }
+            if (url === this.url) return;
+            this.url = url;
+            var self = this, token = ++this.token;
+            var img = new Image();
+            img.onload = function () {
+                img.onload = img.onerror = null;
+                if (token !== self.token) return;
+                var next = self.layers[self.cur ? 0 : 1], prev = self.layers[self.cur];
+                next.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")';
+                addClass(next, 'is-on');
+                removeClass(prev, 'is-on');
+                self.cur = self.cur ? 0 : 1;
+                addClass(self.el, 'is-active');
+                addClass(document.body, 'aurora-stage-on');
+            };
+            img.onerror = function () { img.onload = img.onerror = null; };
+            img.src = url;
+        },
+        setItem: function (item) {
+            if (!item) return;
+            this.set(backdropOf(item, resolveFx() === 'lite' ? 'w780' : 'w1280'));
+        },
+        clear: function () {
+            this.token++;
+            this.url = '';
+            if (!this.el) return;
+            for (var i = 0; i < this.layers.length; i++) removeClass(this.layers[i], 'is-on');
+            removeClass(this.el, 'is-active');
+            removeClass(document.body, 'aurora-stage-on');
+        }
+    };
+
+    /* ==================================================================
+     *  Экран AURORA внутри Lampa: одна страница = одна активность Lampa.
+     *  Навигация: влево с края — главное меню Lampa, вверх — шапка Lampa,
+     *  «Назад» — история активностей Lampa.
      * ================================================================== */
 
     function App(object) {
@@ -1109,21 +1191,15 @@
         this.fx = resolveFx();
         this.alive = true;
         this.active = false;
-        this.zone = 'side';
-        this.sideIndex = 0;
+        this.zone = 'main';
         this.topIndex = 0;
         this.row = 0;
         this.col = 0;
         this.rows = [];
         this.topItems = [];
-        this.sideItems = [];
         this.focused = null;
-        this.stack = [];
         this.page = null;
         this.moving = null;
-        this.pendingMain = false;
-        this.bgUrl = '';
-        this.bgLayer = 0;
         this.timers = {};
 
         var self = this;
@@ -1131,72 +1207,318 @@
         this._onFavorite = debounce(function () { if (self.alive && self.page && self.page.onLibraryChange) self.page.onLibraryChange(); }, 300);
         this._onCollections = function () { if (self.alive && self.page && self.page.onLibraryChange) self.page.onLibraryChange(); };
         this.setBackdropLater = debounce(function (item) { self.setBackdrop(item); }, 450);
-        /* Шапка Lampa скрыта в AURORA: если её контроллер получил фокус (например, после выхода
-         * из настроек), возвращаем фокус в интерфейс, чтобы он не терялся */
-        this._onControllerToggle = function (e) {
-            if (!self.alive || !self.active || !e || e.name !== 'head') return;
-            if (document.body.className.indexOf('aurora--active') < 0) return;
-            setTimeout(function () {
-                if (!self.alive || !self.active) return;
-                var cur = Lampa.Controller.enabled();
-                if (cur && cur.name === 'head') Lampa.Controller.toggle('content');
-            }, 0);
-        };
 
         this.build();
 
         try { Lampa.Listener.follow('resize_end', this._onResize); } catch (e) {}
-        try { if (Lampa.Controller.listener) Lampa.Controller.listener.follow('toggle', this._onControllerToggle); } catch (e) {}
         try { if (Lampa.Favorite && Lampa.Favorite.listener) Lampa.Favorite.listener.follow('add,remove', this._onFavorite); } catch (e) {}
         Collections.listeners.push(this._onCollections);
 
-        var start = this.object.aurora_page && PAGES[this.object.aurora_page] ? this.object.aurora_page : 'home';
-        this.pendingMain = true;
-        this.go(start, this.object.aurora_params || {}, true);
+        var pageId = this.object.aurora_page && PAGES[this.object.aurora_page] ? this.object.aurora_page : 'home';
+        this.page = new PAGES[pageId](this, this.object.aurora_params || {});
+        this.main.appendChild(this.page.el);
+        toggleClass(this.root, 'is-home', !!this.page.hero);
+        this.renderTop();
+        this.page.start();
     }
 
     App.prototype.build = function () {
-        var html =
-            '<div class="aur-root aur-fx-' + this.fx + (boolSetting(NS + 'bg', true) ? '' : ' aur-nobg') + '">' +
-                '<div class="aur-bg"><div class="aur-bg__img"></div><div class="aur-bg__img"></div><div class="aur-bg__shade"></div>' +
-                    '<div class="aur-glow aur-glow--a"></div><div class="aur-glow aur-glow--b"></div><div class="aur-glow aur-glow--c"></div></div>' +
-                '<div class="aur-shell">' +
-                    '<div class="aur-side"><div class="aur-logo">' + LOGO + '<div class="aur-logo__text"><div class="aur-logo__name">AURORA</div><div class="aur-logo__sub">CINEMA</div></div></div>' +
-                        '<div class="aur-side__list"><div class="aur-side__track"></div></div></div>' +
-                    '<div class="aur-stage">' +
-                        '<div class="aur-top"><div class="aur-top__titles"><div class="aur-top__title"></div><div class="aur-top__sub"></div></div>' +
-                            '<div class="aur-top__actions"></div><div class="aur-top__clock"></div></div>' +
-                        '<div class="aur-main"></div>' +
-                    '</div>' +
-                '</div>' +
-            '</div>';
-
-        this.root = dom(html);
-        this.bgLayers = toArray(this.root.querySelectorAll('.aur-bg__img'));
-        this.sideList = qs(this.root, '.aur-side__list');
-        this.sideTrack = qs(this.root, '.aur-side__track');
-        this.topTitle = qs(this.root, '.aur-top__title');
-        this.topSub = qs(this.root, '.aur-top__sub');
-        this.topActions = qs(this.root, '.aur-top__actions');
-        this.clock = qs(this.root, '.aur-top__clock');
+        this.root = dom(
+            '<div class="aur-root layer--wheight aur-fx-' + this.fx + '">' +
+                '<div class="aur-bar"><div class="aur-bar__sub"></div><div class="aur-bar__actions"></div></div>' +
+                '<div class="aur-main"></div>' +
+            '</div>');
+        this.bar = qs(this.root, '.aur-bar');
+        this.topSub = qs(this.root, '.aur-bar__sub');
+        this.topActions = qs(this.root, '.aur-bar__actions');
         this.main = qs(this.root, '.aur-main');
-
-        var self = this;
-        for (var i = 0; i < NAV.length; i++) {
-            var n = NAV[i];
-            if (n.sep) { this.sideTrack.appendChild(dom('<div class="aur-side__sep"></div>')); continue; }
-            var el = dom('<div class="aur-nav selector" data-nav="' + n.id + '">' + icon(n.icon) + '<div class="aur-nav__text">' + esc(T(n.id)) + '</div></div>');
-            el._aurNav = n;
-            (function (def) {
-                self.bind(el, function () { self.navigate(def); });
-            })(n);
-            this.sideTrack.appendChild(el);
-            this.sideItems.push(el);
-        }
-        this.updateClock();
     };
 
-    /* Привязка действий к фокусируемому элементу (пульт + мышь/тач) */
+    App.prototype.fitHeight = function () {
+        if (!this.root) return;
+        var head = document.querySelector('.head');
+        var navi = document.querySelector('.navigation-bar');
+        var hh = head && head.offsetParent !== null ? head.getBoundingClientRect().height : 0;
+        var nh = navi && navi.offsetParent !== null ? navi.getBoundingClientRect().height : 0;
+        this.root.style.height = Math.max(200, window.innerHeight - hh - nh) + 'px';
+    };
+
+    /* ---------------- Жизненный цикл ---------------- */
+
+    App.prototype.start = function () {
+        if (!this.alive) return;
+        this.active = true;
+        this.fitHeight();
+        var self = this;
+        Lampa.Controller.add('content', {
+            toggle: function () { self.onToggle(); },
+            up: function () { self.move('up'); },
+            down: function () { self.move('down'); },
+            left: function () { self.move('left'); },
+            right: function () { self.move('right'); },
+            enter: function () { self.enter(); },
+            long: function () { self.long(); },
+            back: function () { self.back(); }
+        });
+        Lampa.Controller.toggle('content');
+        if (this.page && this.page.resume) this.page.resume();
+        this.renderTop();
+        this.applyRows(true);
+        if (this.focused && this.focused._aurItem) this.setBackdrop(this.focused._aurItem);
+    };
+
+    App.prototype.onToggle = function () {
+        if (!this.alive) return;
+        this.active = true;
+        try { if (Lampa.Controller.clear) Lampa.Controller.clear(); } catch (e) {}
+        this.refocus();
+    };
+
+    App.prototype.stop = function () {
+        this.active = false;
+        if (this.page && this.page.pause) this.page.pause();
+        this.setBackdropLater.cancel();
+    };
+
+    App.prototype.destroy = function () {
+        if (!this.alive) return;
+        this.stop();
+        this.alive = false;
+        this.moving = null;
+        if (this.page) { try { this.page.destroy(); } catch (e) { log('page destroy', e); } }
+        this.page = null;
+        this.net.destroy();
+        this.lazy.destroy();
+        this._onFavorite.cancel();
+        try { Lampa.Listener.remove('resize_end', this._onResize); } catch (e) {}
+        try { if (Lampa.Favorite && Lampa.Favorite.listener) Lampa.Favorite.listener.remove('add,remove', this._onFavorite); } catch (e) {}
+        var li = Collections.listeners.indexOf(this._onCollections);
+        if (li >= 0) Collections.listeners.splice(li, 1);
+        for (var k in this.timers) clearTimeout(this.timers[k]);
+        this.timers = {};
+        removeNode(this.banner);
+        removeNode(this.root);
+        this.root = this.main = this.focused = null;
+        this.rows = [];
+        this.topItems = [];
+    };
+
+    App.prototype.onResize = function () {
+        this.fitHeight();
+        if (this.page && this.page.onResize) this.page.onResize();
+        if (this.zone === 'main' && this.focused) this.ensureVisible(this.rows[this.row], this.focused, true);
+    };
+
+    App.prototype.setBackdrop = function (item) {
+        if (!this.alive || !this.active || !item) return;
+        Stage.setItem(item);
+    };
+
+    /* ---------------- Переходы (через историю Lampa) ---------------- */
+
+    App.prototype.go = function (pageId, params, title) {
+        if (!PAGES[pageId]) return;
+        try {
+            Lampa.Activity.push({
+                url: '',
+                title: title || 'AURORA',
+                component: COMPONENT,
+                aurora_page: pageId,
+                aurora_params: params || {},
+                page: 1
+            });
+        } catch (e) { log('go', e); }
+    };
+
+    App.prototype.pop = function () {
+        try { Lampa.Activity.backward(); } catch (e) {}
+    };
+
+    App.prototype.setTitle = function (text) {
+        try { if (Lampa.Head && Lampa.Head.title) Lampa.Head.title(text); } catch (e) {}
+    };
+
+    /* Панель инструментов страницы (фильтры, действия) */
+    App.prototype.renderTop = function () {
+        var page = this.page;
+        var sub = page && page.subtitle ? page.subtitle() : '';
+        this.topSub.textContent = sub;
+        cleanNode(this.topActions);
+        this.topItems = [];
+        var acts = page && page.actions ? page.actions() : [];
+        var self = this;
+        for (var i = 0; i < acts.length; i++) {
+            var a = acts[i];
+            var el = dom('<div class="aur-act selector' + (a.on ? ' is-on' : '') + '">' + icon(a.icon || 'filter') +
+                (a.label ? '<div class="aur-act__label">' + esc(a.label) + '</div>' : '') +
+                (a.value ? '<div class="aur-act__value">' + esc(a.value) + '</div>' : '') + '</div>');
+            (function (act) { self.bind(el, function () { act.run(); }); })(a);
+            this.topActions.appendChild(el);
+            this.topItems.push(el);
+        }
+        toggleClass(this.root, 'has-bar', !!(sub || acts.length));
+        if (page && page.title && page.title()) this.setTitle(page.title());
+        if (this.zone === 'top') {
+            if (this.topItems.length) this.focusTop(Math.min(this.topIndex, this.topItems.length - 1));
+            else this.focusMain(this.row, this.col);
+        }
+    };
+
+    /* Страница передаёт новые ряды фокуса */
+    App.prototype.applyRows = function (keep, prefer) {
+        var page = this.page;
+        if (!page) return;
+        var rows = (page.rows || []).filter(function (r) { return r && r.items && r.items.length; });
+        page.rows = rows;
+        var prev = prefer || (this.zone === 'main' ? this.focused : null);
+        this.rows = rows;
+
+        if (keep && prev) {
+            for (var r = 0; r < rows.length; r++) {
+                var c = rows[r].items.indexOf(prev);
+                if (c >= 0) { this.row = r; this.col = c; break; }
+            }
+        }
+        if (this.row >= rows.length) this.row = Math.max(0, rows.length - 1);
+        if (rows.length && this.col >= rows[this.row].items.length) this.col = rows[this.row].items.length - 1;
+
+        if (!this.active) return;
+        if (this.zone === 'main') {
+            if (rows.length) this.focusMain(this.row, this.col, !keep);
+            else if (page.busy) this.setFocus(null);
+            else if (this.topItems.length) this.focusTop(0);
+            else this.setFocus(null);
+        }
+    };
+
+    /* ---------------- Фокус ---------------- */
+
+    App.prototype.focusTop = function (i) {
+        if (!this.topItems.length) return;
+        i = Math.max(0, Math.min(this.topItems.length - 1, i));
+        this.topIndex = i;
+        this.zone = 'top';
+        this.setFocus(this.topItems[i]);
+        this.smoothScroll(this.main, 'scrollTop', 0);
+    };
+
+    App.prototype.focusMain = function (r, c, instant) {
+        if (!this.rows.length) {
+            if (this.topItems.length) this.focusTop(0);
+            return;
+        }
+        r = Math.max(0, Math.min(this.rows.length - 1, r));
+        var row = this.rows[r];
+        c = Math.max(0, Math.min(row.items.length - 1, c));
+        this.row = r;
+        this.col = c;
+        row.mem = c;
+        this.zone = 'main';
+        var el = row.items[c];
+        this.setFocus(el);
+        this.ensureVisible(row, el, instant);
+        if (row.track || row.grid) this.lazy.near(row.items, c, row.grid ? 12 : 7);
+        if (row.more && c >= row.items.length - 4) row.more();
+        if (row.onFocus) row.onFocus(el, c);
+        if (el && el._aurItem) this.setBackdropLater(el._aurItem);
+    };
+
+    App.prototype.refocus = function () {
+        if (this.zone === 'top' && this.topItems.length) this.focusTop(this.topIndex);
+        else if (this.rows.length) this.focusMain(this.row, this.col, true);
+        else if (this.topItems.length) this.focusTop(0);
+    };
+
+    App.prototype.locate = function (el, hoverOnly) {
+        var i = this.topItems.indexOf(el);
+        if (i >= 0) { this.focusTop(i); return; }
+        for (var r = 0; r < this.rows.length; r++) {
+            var c = this.rows[r].items.indexOf(el);
+            if (c >= 0) {
+                if (hoverOnly) {
+                    this.row = r; this.col = c; this.rows[r].mem = c;
+                    this.zone = 'main';
+                    this.setFocus(el);
+                    if (el._aurItem) this.setBackdropLater(el._aurItem);
+                    if (this.rows[r].onFocus) this.rows[r].onFocus(el, c);
+                } else this.focusMain(r, c, true);
+                return;
+            }
+        }
+    };
+
+    /* ---------------- Пульт ---------------- */
+
+    App.prototype.toMenu = function () { try { Lampa.Controller.toggle('menu'); } catch (e) {} };
+    App.prototype.toHead = function () { try { Lampa.Controller.toggle('head'); } catch (e) {} };
+
+    App.prototype.move = function (dir) {
+        if (!this.alive) return;
+        this.touched = true;
+        if (this.moving) { this.moving.onMove(dir); return; }
+        if (this.zone === 'top') return this.moveTop(dir);
+        return this.moveMain(dir);
+    };
+
+    App.prototype.moveTop = function (dir) {
+        if (dir === 'left') {
+            if (this.topIndex > 0) this.focusTop(this.topIndex - 1);
+            else this.toMenu();
+        } else if (dir === 'right') {
+            if (this.topIndex < this.topItems.length - 1) this.focusTop(this.topIndex + 1);
+        } else if (dir === 'down') {
+            if (this.rows.length) this.focusMain(Math.min(this.row, this.rows.length - 1), this.col);
+        } else if (dir === 'up') this.toHead();
+    };
+
+    App.prototype.moveMain = function (dir) {
+        var row = this.rows[this.row];
+        if (!row) {
+            if (dir === 'left') this.toMenu();
+            else if (dir === 'up') { if (this.topItems.length) this.focusTop(0); else this.toHead(); }
+            return;
+        }
+
+        if (dir === 'left') {
+            if (this.col > 0) return this.focusMain(this.row, this.col - 1);
+            if (row.leftTo) { var lt = row.leftTo(); if (lt !== null && lt !== undefined && this.rows[lt]) return this.focusMain(lt, this.rows[lt].mem || 0); }
+            return this.toMenu();
+        }
+        if (dir === 'right') {
+            if (this.col < row.items.length - 1) return this.focusMain(this.row, this.col + 1);
+            if (row.rightTo) { var rt = row.rightTo(); if (rt !== null && rt !== undefined && this.rows[rt]) return this.focusMain(rt, this.rows[rt].mem || 0); }
+            if (row.more) row.more();
+            return;
+        }
+
+        var step = dir === 'down' ? 1 : -1;
+        var pane = row.pane || 'main';
+        for (var i = this.row + step; i >= 0 && i < this.rows.length; i += step) {
+            var target = this.rows[i];
+            if ((target.pane || 'main') !== pane) continue;
+            var col;
+            if (row.grid && target.grid && row.gridId === target.gridId) col = Math.min(this.col, target.items.length - 1);
+            else if (target.track && target.mem !== undefined) col = target.mem;
+            else col = this.nearestIndex(target, this.focused);
+            return this.focusMain(i, col);
+        }
+        if (dir === 'up') {
+            if (this.topItems.length) return this.focusTop(Math.min(this.topIndex, this.topItems.length - 1));
+            return this.toHead();
+        }
+        if (dir === 'down' && row.more) row.more();
+    };
+
+    App.prototype.back = function () {
+        if (!this.alive) return;
+        if (this.moving) { this.moving.onDone(); return; }
+        if (this.page && this.page.onBack && this.page.onBack()) return;
+        if (this.zone === 'top' && this.rows.length) { this.focusMain(this.row, this.col); return; }
+        try { Lampa.Activity.backward(); } catch (e) {}
+    };
+
+    /* ---------------- Общие помощники ---------------- */
+
     App.prototype.bind = function (el, enter, long) {
         var self = this;
         el._aurEnter = enter || null;
@@ -1218,71 +1540,10 @@
         return el;
     };
 
-    /* ---------------- Жизненный цикл ---------------- */
-
-    App.prototype.start = function () {
-        if (!this.alive) return;
-        this.active = true;
-        addClass(document.body, 'aurora--active');
-        removeClass(this.root, 'aur-yield');
-
-        var self = this;
-        Lampa.Controller.add('content', {
-            toggle: function () { self.onToggle(); },
-            up: function () { self.move('up'); },
-            down: function () { self.move('down'); },
-            left: function () { self.move('left'); },
-            right: function () { self.move('right'); },
-            enter: function () { self.enter(); },
-            long: function () { self.long(); },
-            back: function () { self.back(); }
-        });
-        Lampa.Controller.toggle('content');
-
-        this.startClock();
-        if (this.page && this.page.resume) this.page.resume();
-    };
-
-    App.prototype.onToggle = function () {
-        if (!this.alive) return;
-        this.active = true;
-        addClass(document.body, 'aurora--active');
-        removeClass(this.root, 'aur-yield');
-        try { if (Lampa.Controller.clear) Lampa.Controller.clear(); } catch (e) {}
-        this.refocus();
-    };
-
-    App.prototype.stop = function () {
-        this.active = false;
-        removeClass(document.body, 'aurora--active');
-        this.stopClock();
-        if (this.page && this.page.pause) this.page.pause();
-        this.setBackdropLater.cancel();
-    };
-
-    App.prototype.destroy = function () {
-        if (!this.alive) return;
-        this.stop();
-        this.alive = false;
-        this.moving = null;
-        for (var i = this.stack.length - 1; i >= 0; i--) { try { this.stack[i].destroy(); } catch (e) { log('page destroy', e); } }
-        this.stack = [];
-        this.page = null;
-        this.net.destroy();
-        this.lazy.destroy();
-        this._onFavorite.cancel();
-        try { Lampa.Listener.remove('resize_end', this._onResize); } catch (e) {}
-        try { if (Lampa.Controller.listener) Lampa.Controller.listener.remove('toggle', this._onControllerToggle); } catch (e) {}
-        try { if (Lampa.Favorite && Lampa.Favorite.listener) Lampa.Favorite.listener.remove('add,remove', this._onFavorite); } catch (e) {}
-        var li = Collections.listeners.indexOf(this._onCollections);
-        if (li >= 0) Collections.listeners.splice(li, 1);
-        for (var k in this.timers) clearTimeout(this.timers[k]);
-        removeNode(this.banner);
-        removeNode(this.root);
-        this.root = this.main = this.focused = null;
-        this.rows = [];
-        this.sideItems = [];
-        this.topItems = [];
+    App.prototype.setFocus = function (el) {
+        if (this.focused && this.focused !== el) removeClass(this.focused, 'aur-focus');
+        this.focused = el;
+        if (el) addClass(el, 'aur-focus');
     };
 
     App.prototype.toggle = function () {
@@ -1299,26 +1560,6 @@
 
     App.prototype.clearTimer = function (name) { clearTimeout(this.timers[name]); delete this.timers[name]; };
 
-    App.prototype.updateClock = function () {
-        if (!this.clock) return;
-        var d = new Date();
-        this.clock.textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-    };
-
-    App.prototype.startClock = function () {
-        var self = this;
-        this.updateClock();
-        clearInterval(this.clockTimer);
-        this.clockTimer = setInterval(function () { if (self.alive) self.updateClock(); }, 15000);
-    };
-
-    App.prototype.stopClock = function () { clearInterval(this.clockTimer); this.clockTimer = null; };
-
-    App.prototype.onResize = function () {
-        if (this.page && this.page.onResize) this.page.onResize();
-        if (this.zone === 'main' && this.focused) this.ensureVisible(this.rows[this.row], this.focused, true);
-    };
-
     App.prototype.applyFx = function () {
         if (!this.root) return;
         var fx = resolveFx();
@@ -1328,264 +1569,11 @@
         toggleClass(this.root, 'aur-nobg', !boolSetting(NS + 'bg', true));
     };
 
-    /* ---------------- Фон ---------------- */
-
-    App.prototype.setBackdrop = function (item) {
-        if (!this.alive || !item || !boolSetting(NS + 'bg', true)) return;
-        var url = backdropOf(item, this.fx === 'lite' ? 'w780' : 'w1280');
-        if (!url || url === this.bgUrl) return;
-        this.bgUrl = url;
-        var self = this;
-        var img = new Image();
-        img.onload = function () {
-            img.onload = img.onerror = null;
-            if (!self.alive || self.bgUrl !== url) return;
-            var next = self.bgLayers[self.bgLayer ? 0 : 1];
-            var prev = self.bgLayers[self.bgLayer];
-            next.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")';
-            addClass(next, 'is-on');
-            removeClass(prev, 'is-on');
-            self.bgLayer = self.bgLayer ? 0 : 1;
-        };
-        img.onerror = function () { img.onload = img.onerror = null; };
-        img.src = url;
-    };
-
-    /* ---------------- Страницы ---------------- */
-
-    App.prototype.navigate = function (def) {
-        if (def.id === 'settings') {
-            try { Lampa.Controller.toggle('settings'); } catch (e) { log('settings', e); }
-            return;
-        }
-        if (def.id === 'lampa_menu') {
-            /* Показываем штатное меню Lampa поверх AURORA; «Вправо» возвращает обратно */
-            removeClass(document.body, 'aurora--active');
-            try { Lampa.Controller.toggle('menu'); } catch (e) { this.toggle(); }
-            return;
-        }
-        var pageId = def.page || def.id;
-        var params = def.page === 'catalog' ? { kind: def.id } : {};
-        this.pendingMain = true;
-        this.go(pageId, params, true, def.id);
-    };
-
-    App.prototype.go = function (pageId, params, reset, navId) {
-        if (!PAGES[pageId]) return;
-        if (reset) {
-            for (var i = this.stack.length - 1; i >= 0; i--) { try { this.stack[i].destroy(); } catch (e) { log('page destroy', e); } }
-            this.stack = [];
-        } else if (this.page) {
-            this.saveState(this.page);
-            if (this.page.pause) this.page.pause();
-            if (this.page.el.parentNode) this.page.el.parentNode.removeChild(this.page.el);
-        }
-
-        this.moving = null;
-        this.hideBanner();
-        this.main.scrollTop = 0;
-
-        var page = new PAGES[pageId](this, params || {});
-        page.navId = navId || (this.page && !reset ? this.page.navId : pageId);
-        this.stack.push(page);
-        this.page = page;
-        this.main.appendChild(page.el);
-        toggleClass(this.main, 'is-hero', !!page.hero);
-        toggleClass(this.main.parentNode, 'is-hero', !!page.hero);
-        this.markNav(page.navId);
-        this.rows = [];
-        this.row = this.col = 0;
-        this.renderTop();
-        if (this.zone === 'top') this.zone = 'main';
-        /* Фокус остаётся в контенте: applyRows() поставит его на первый элемент, как только он появится */
-        if (this.zone === 'main') this.setFocus(null);
-        page.start();
-    };
-
-    App.prototype.pop = function () {
-        if (this.stack.length < 2) return false;
-        var page = this.stack.pop();
-        try { page.destroy(); } catch (e) { log('page destroy', e); }
-        this.page = this.stack[this.stack.length - 1];
-        this.moving = null;
-        this.hideBanner();
-        this.main.appendChild(this.page.el);
-        toggleClass(this.main, 'is-hero', !!this.page.hero);
-        toggleClass(this.main.parentNode, 'is-hero', !!this.page.hero);
-        this.markNav(this.page.navId);
-        this.renderTop();
-        this.rows = this.page.rows || [];
-        var st = this.page._state || {};
-        this.row = st.row || 0;
-        this.col = st.col || 0;
-        this.main.scrollTop = st.scroll || 0;
-        if (this.page.resume) this.page.resume();
-        this.applyRows(true, st.el);
-        return true;
-    };
-
-    App.prototype.saveState = function (page) {
-        page._state = { row: this.row, col: this.col, scroll: this.main.scrollTop, el: this.zone === 'main' ? this.focused : null };
-    };
-
-    App.prototype.markNav = function (navId) {
-        for (var i = 0; i < this.sideItems.length; i++) toggleClass(this.sideItems[i], 'is-current', this.sideItems[i]._aurNav.id === navId);
-    };
-
-    App.prototype.sideIndexOf = function (navId) {
-        for (var i = 0; i < this.sideItems.length; i++) if (this.sideItems[i]._aurNav.id === navId) return i;
-        return 0;
-    };
-
-    App.prototype.renderTop = function () {
-        var page = this.page;
-        this.topTitle.textContent = page ? (page.title ? page.title() : '') : '';
-        this.topSub.textContent = page && page.subtitle ? page.subtitle() : '';
-        cleanNode(this.topActions);
-        this.topItems = [];
-        var acts = page && page.actions ? page.actions() : [];
-        var self = this;
-        for (var i = 0; i < acts.length; i++) {
-            var a = acts[i];
-            var el = dom('<div class="aur-act selector' + (a.on ? ' is-on' : '') + '">' + icon(a.icon || 'filter') +
-                (a.label ? '<div class="aur-act__label">' + esc(a.label) + '</div>' : '') +
-                (a.value ? '<div class="aur-act__value">' + esc(a.value) + '</div>' : '') + '</div>');
-            (function (act) { self.bind(el, function () { act.run(); }); })(a);
-            this.topActions.appendChild(el);
-            this.topItems.push(el);
-        }
-        if (this.zone === 'top') {
-            if (this.topItems.length) this.focusTop(Math.min(this.topIndex, this.topItems.length - 1));
-            else this.focusMain(this.row, this.col);
-        }
-    };
-
     App.prototype.updateSubtitle = function () {
         if (this.page && this.page.subtitle) this.topSub.textContent = this.page.subtitle();
     };
 
     /* Страница передаёт новые ряды фокуса */
-    App.prototype.applyRows = function (keep, prefer) {
-        var page = this.page;
-        if (!page) return;
-        var rows = (page.rows || []).filter(function (r) { return r && r.items && r.items.length; });
-        page.rows = rows;
-        var prev = prefer || (this.zone === 'main' ? this.focused : null);
-        this.rows = rows;
-
-        if (keep && prev) {
-            for (var r = 0; r < rows.length; r++) {
-                var c = rows[r].items.indexOf(prev);
-                if (c >= 0) { this.row = r; this.col = c; break; }
-            }
-        }
-        if (this.row >= rows.length) this.row = Math.max(0, rows.length - 1);
-        if (rows.length && this.col >= rows[this.row].items.length) this.col = rows[this.row].items.length - 1;
-
-        if (this.zone === 'main') {
-            if (rows.length) this.focusMain(this.row, this.col, !keep);
-            else if (page.busy) this.setFocus(null); /* идёт загрузка — фокус встанет на первый элемент */
-            else if (this.topItems.length) this.focusTop(0);
-            else this.focusSide(this.sideIndexOf(page.navId));
-        } else if (this.pendingMain && this.zone === 'side' && rows.length) {
-            this.pendingMain = false;
-            this.focusMain(0, 0);
-        }
-    };
-
-    /* ---------------- Фокус ---------------- */
-
-    App.prototype.setFocus = function (el) {
-        if (this.focused && this.focused !== el) removeClass(this.focused, 'aur-focus');
-        this.focused = el;
-        if (el) addClass(el, 'aur-focus');
-    };
-
-    App.prototype.setZone = function (zone) {
-        this.zone = zone;
-        toggleClass(this.root, 'is-side', zone === 'side');
-        if (zone !== 'side') this.pendingMain = false;
-    };
-
-    App.prototype.focusSide = function (i) {
-        if (!this.sideItems.length) return;
-        i = Math.max(0, Math.min(this.sideItems.length - 1, i));
-        this.sideIndex = i;
-        this.setZone('side');
-        var el = this.sideItems[i];
-        this.setFocus(el);
-        /* прокрутка длинного меню */
-        var listH = this.sideList.clientHeight;
-        var trackH = this.sideTrack.offsetHeight;
-        if (trackH > listH) {
-            var y = el.offsetTop - listH / 2 + el.offsetHeight / 2;
-            y = Math.max(0, Math.min(trackH - listH, y));
-            this.sideTrack.style.transform = 'translate3d(0,' + (-y) + 'px,0)';
-            this.sideTrack.style.webkitTransform = 'translate3d(0,' + (-y) + 'px,0)';
-        } else {
-            this.sideTrack.style.transform = this.sideTrack.style.webkitTransform = '';
-        }
-    };
-
-    App.prototype.focusTop = function (i) {
-        if (!this.topItems.length) return;
-        i = Math.max(0, Math.min(this.topItems.length - 1, i));
-        this.topIndex = i;
-        this.setZone('top');
-        this.setFocus(this.topItems[i]);
-        this.smoothScroll(this.main, 'scrollTop', 0);
-    };
-
-    App.prototype.focusMain = function (r, c, instant) {
-        if (!this.rows.length) {
-            if (this.topItems.length) this.focusTop(0);
-            else this.focusSide(this.sideIndex);
-            return;
-        }
-        r = Math.max(0, Math.min(this.rows.length - 1, r));
-        var row = this.rows[r];
-        c = Math.max(0, Math.min(row.items.length - 1, c));
-        this.row = r;
-        this.col = c;
-        row.mem = c;
-        this.setZone('main');
-        var el = row.items[c];
-        this.setFocus(el);
-        this.ensureVisible(row, el, instant);
-        if (row.track || row.grid) this.lazy.near(row.items, c, row.grid ? 12 : 7);
-        if (row.more && c >= row.items.length - 4) row.more();
-        if (row.onFocus) row.onFocus(el, c);
-        if (el && el._aurItem) this.setBackdropLater(el._aurItem);
-    };
-
-    App.prototype.refocus = function () {
-        if (this.zone === 'main' && this.rows.length) this.focusMain(this.row, this.col, true);
-        else if (this.zone === 'top' && this.topItems.length) this.focusTop(this.topIndex);
-        else this.focusSide(this.zone === 'side' ? this.sideIndex : this.sideIndexOf(this.page ? this.page.navId : 'home'));
-    };
-
-    /* Определить положение элемента (для мыши / тача) */
-    App.prototype.locate = function (el, hoverOnly) {
-        var i = this.sideItems.indexOf(el);
-        if (i >= 0) { if (!hoverOnly || this.zone !== 'side' || this.sideIndex !== i) this.focusSide(i); return; }
-        i = this.topItems.indexOf(el);
-        if (i >= 0) { this.focusTop(i); return; }
-        for (var r = 0; r < this.rows.length; r++) {
-            var c = this.rows[r].items.indexOf(el);
-            if (c >= 0) {
-                if (hoverOnly) {
-                    this.row = r; this.col = c; this.rows[r].mem = c;
-                    this.setZone('main');
-                    this.setFocus(el);
-                    if (el._aurItem) this.setBackdropLater(el._aurItem);
-                    if (this.rows[r].onFocus) this.rows[r].onFocus(el, c);
-                } else this.focusMain(r, c, true);
-                return;
-            }
-        }
-    };
-
-    /* ---------------- Прокрутка ---------------- */
 
     App.prototype.smoothScroll = function (el, prop, to, instant) {
         if (!el) return;
@@ -1641,36 +1629,6 @@
         }
     };
 
-    /* ---------------- Пульт ---------------- */
-
-    App.prototype.move = function (dir) {
-        if (!this.alive) return;
-        if (this.moving) { this.moving.onMove(dir); return; }
-        if (this.zone === 'side') return this.moveSide(dir);
-        if (this.zone === 'top') return this.moveTop(dir);
-        return this.moveMain(dir);
-    };
-
-    App.prototype.moveSide = function (dir) {
-        if (dir === 'up') this.focusSide(this.sideIndex - 1);
-        else if (dir === 'down') this.focusSide(this.sideIndex + 1);
-        else if (dir === 'right') {
-            if (this.rows.length) this.focusMain(this.row, this.col);
-            else if (this.topItems.length) this.focusTop(0);
-        }
-    };
-
-    App.prototype.moveTop = function (dir) {
-        if (dir === 'left') {
-            if (this.topIndex > 0) this.focusTop(this.topIndex - 1);
-            else this.focusSide(this.sideIndexOf(this.page.navId));
-        } else if (dir === 'right') {
-            if (this.topIndex < this.topItems.length - 1) this.focusTop(this.topIndex + 1);
-        } else if (dir === 'down') {
-            if (this.rows.length) this.focusMain(Math.min(this.row, this.rows.length - 1), this.col);
-        }
-    };
-
     App.prototype.nearestIndex = function (row, el) {
         if (!el || !el.getBoundingClientRect) return 0;
         var r = el.getBoundingClientRect();
@@ -1682,41 +1640,6 @@
             if (d < dist) { dist = d; best = i; }
         }
         return best;
-    };
-
-    App.prototype.moveMain = function (dir) {
-        var row = this.rows[this.row];
-        if (!row) {
-            if (dir === 'left' || !this.page || !this.page.busy) this.focusSide(this.sideIndexOf(this.page ? this.page.navId : 'home'));
-            else if (dir === 'up' && this.topItems.length) this.focusTop(0);
-            return;
-        }
-
-        if (dir === 'left') {
-            if (this.col > 0) return this.focusMain(this.row, this.col - 1);
-            if (row.leftTo) { var lt = row.leftTo(); if (lt !== null && lt !== undefined && this.rows[lt]) return this.focusMain(lt, this.rows[lt].mem || 0); }
-            return this.focusSide(this.sideIndexOf(this.page.navId));
-        }
-        if (dir === 'right') {
-            if (this.col < row.items.length - 1) return this.focusMain(this.row, this.col + 1);
-            if (row.rightTo) { var rt = row.rightTo(); if (rt !== null && rt !== undefined && this.rows[rt]) return this.focusMain(rt, this.rows[rt].mem || 0); }
-            if (row.more) row.more();
-            return;
-        }
-
-        var step = dir === 'down' ? 1 : -1;
-        var pane = row.pane || 'main';
-        for (var i = this.row + step; i >= 0 && i < this.rows.length; i += step) {
-            var target = this.rows[i];
-            if ((target.pane || 'main') !== pane) continue;
-            var col;
-            if (row.grid && target.grid && row.gridId === target.gridId) col = Math.min(this.col, target.items.length - 1);
-            else if (target.track && target.mem !== undefined) col = target.mem;
-            else col = this.nearestIndex(target, this.focused);
-            return this.focusMain(i, col);
-        }
-        if (dir === 'up' && this.topItems.length) return this.focusTop(Math.min(this.topIndex, this.topItems.length - 1));
-        if (dir === 'down' && row.more) row.more();
     };
 
     App.prototype.enter = function () {
@@ -1731,19 +1654,6 @@
         var el = this.focused;
         if (el && el._aurLong) el._aurLong();
     };
-
-    App.prototype.back = function () {
-        if (!this.alive) return;
-        if (this.moving) { this.moving.onDone(); return; }
-        if (this.page && this.page.onBack && this.page.onBack()) return;
-        if (this.zone === 'top') { if (this.rows.length) this.focusMain(this.row, this.col); else this.focusSide(this.sideIndexOf(this.page.navId)); return; }
-        if (this.stack.length > 1) { this.pop(); return; }
-        if (this.zone === 'main') { this.focusSide(this.sideIndexOf(this.page.navId)); return; }
-        if (this.page && this.page.navId !== 'home') { this.go('home', {}, true, 'home'); this.focusSide(0); return; }
-        try { Lampa.Activity.backward(); } catch (e) {}
-    };
-
-    /* ---------------- Диалоги ---------------- */
 
     App.prototype.select = function (title, items, onSelect, extra) {
         var self = this;
@@ -1789,6 +1699,7 @@
     App.prototype.hideBanner = function () { removeNode(this.banner); this.banner = null; };
 
     /* Контекстное меню карточки (долгое нажатие OK) */
+
     App.prototype.cardMenu = function (item, extra) {
         var self = this;
         var items = [{ title: T('open'), act: 'open' }];
@@ -2031,6 +1942,7 @@
     }
     inherit(HomePage);
     HomePage.prototype.title = function () { return ''; };
+    HomePage.prototype.subtitle = function () { return ''; };
 
     HomePage.prototype.buildDom = function () {
         var app = this.app, self = this;
@@ -2068,7 +1980,7 @@
         this.heroKicker.textContent = T('loading');
         this.el.appendChild(this.heroEl);
 
-        var order = ['recommended', 'continue', 'movies', 'tv', 'collections', 'favorites', 'history'];
+        var order = ['nav', 'recommended', 'continue', 'movies', 'tv', 'collections', 'favorites', 'history'];
         for (var i = 0; i < order.length; i++) {
             var slot = dom('<div class="aur-slot"></div>');
             this.slots[order[i]] = { el: slot, row: null, rows: null };
@@ -2079,6 +1991,7 @@
     HomePage.prototype.start = function () {
         var self = this, app = this.app, net = app.net;
 
+        this.renderNav();
         this.loading('recommended', T('recommended'));
         this.loading('movies', T('popular_movies'));
         this.loading('tv', T('popular_tv'));
@@ -2097,6 +2010,8 @@
             if (self.heroItems.length) self.setHero(self.heroItems[0], true);
             else self.heroKicker.textContent = '';
             self.rebuild(true);
+            /* Пока пользователь ничего не нажимал — фокус на баннер */
+            if (self.heroItem && !app.touched && app.isActive() && app.zone === 'main') app.focusMain(0, 0, true);
             self.scheduleHero();
         }, function () {
             if (self.dead) return;
@@ -2108,6 +2023,35 @@
         this.loadRecommended();
         this.loadRemote('movies', 'movie/popular', T('popular_movies'), 'movie');
         this.loadRemote('tv', 'tv/popular', T('popular_tv'), 'tv');
+    };
+
+    /* Быстрые разделы AURORA (вместо отдельного меню) */
+    HomePage.prototype.renderNav = function () {
+        var app = this.app;
+        var links = [
+            { id: 'search', icon: 'search', page: 'search', params: {} },
+            { id: 'popular', icon: 'popular', page: 'catalog', params: { kind: 'popular' } },
+            { id: 'fresh', icon: 'fresh', page: 'catalog', params: { kind: 'fresh' } },
+            { id: 'top', icon: 'top', page: 'catalog', params: { kind: 'top' } },
+            { id: 'genres', icon: 'genres', page: 'genres', params: {} },
+            { id: 'collections', icon: 'collections', page: 'collections', params: {} },
+            { id: 'favorites', icon: 'favorites', page: 'favorites', params: {} },
+            { id: 'history', icon: 'history', page: 'history', params: {} }
+        ];
+        var wrap = dom('<div class="aur-section aur-nav-row"><div class="aur-track"></div></div>');
+        var track = wrap.firstChild, items = [];
+        for (var i = 0; i < links.length; i++) {
+            (function (l) {
+                var el = dom('<div class="aur-chip aur-chip--nav selector">' + icon(l.icon) + '<span></span></div>');
+                el.lastChild.textContent = T(l.id);
+                app.bind(el, function () { app.go(l.page, l.params, T(l.id)); });
+                track.appendChild(el);
+                items.push(el);
+            })(links[i]);
+        }
+        cleanNode(this.slots.nav.el);
+        this.slots.nav.el.appendChild(wrap);
+        this.slots.nav.row = { el: wrap, track: track, items: items };
     };
 
     HomePage.prototype.loading = function (slot, title) {
@@ -2246,7 +2190,7 @@
         this.heroButtons.style.display = this.heroItem ? '' : 'none';
         heroRow.items = heroItems;
         var rows = this.heroItem ? [heroRow] : [];
-        var order = ['recommended', 'continue', 'movies', 'tv', 'collections', 'favorites', 'history'];
+        var order = ['nav', 'recommended', 'continue', 'movies', 'tv', 'collections', 'favorites', 'history'];
         for (var i = 0; i < order.length; i++) {
             var slot = this.slots[order[i]];
             if (slot.rows) rows = rows.concat(slot.rows);
@@ -2626,7 +2570,7 @@
                     el.style.background = 'linear-gradient(135deg,hsla(' + h + ',85%,55%,.55),hsla(' + ((h + 60) % 360) + ',80%,40%,.35) 60%,rgba(10,14,36,.92))';
                     el.firstChild.textContent = g.name;
                     app.bind(el, function () {
-                        app.go('catalog', { kind: media === 'tv' ? 'tv' : 'movies', genre: g.id, genreName: g.name, media: media }, false);
+                        app.go('catalog', { kind: media === 'tv' ? 'tv' : 'movies', genre: g.id, genreName: g.name, media: media }, g.name);
                     });
                     self.gridEl.appendChild(el);
                     els.push(el);
@@ -3071,7 +3015,7 @@
             }
         }
         el._aurCollection = c.id;
-        app.bind(el, function () { app.go('collection', { id: c.id }, false); }, function () { self.menu(c, index); });
+        app.bind(el, function () { app.go('collection', { id: c.id }, c.name); }, function () { self.menu(c, index); });
         return el;
     };
 
@@ -3084,7 +3028,7 @@
             { title: T('move_right'), act: 'right' },
             { title: T('delete_collection'), act: 'delete' }
         ], function (a) {
-            if (a.act === 'open') app.go('collection', { id: c.id }, false);
+            if (a.act === 'open') app.go('collection', { id: c.id }, c.name);
             else if (a.act === 'rename') app.prompt(T('collection_name'), c.name, function (v) { Collections.rename(c.id, v); self.focusId = c.id; self.render(); });
             else if (a.act === 'left' || a.act === 'right') { Collections.moveCollection(c.id, a.act === 'left' ? -1 : 1); self.focusId = c.id; self.render(); }
             else if (a.act === 'delete') app.confirm(T('confirm_delete', { t: c.name }), T('yes_delete'), function () { Collections.remove(c.id); self.render(); });
@@ -3294,7 +3238,11 @@
         };
     };
 
-    CollectionPage.prototype.resume = function () { if (!this.col()) { this.app.pop(); return; } this.render(); };
+    CollectionPage.prototype.resume = function () {
+        var self = this;
+        if (!this.col()) { setTimeout(function () { if (!self.dead) self.app.pop(); }, 0); return; }
+        this.render();
+    };
     CollectionPage.prototype.onResize = function () { this.layout(true); };
     CollectionPage.prototype.onLibraryChange = function () { if (this.current() && !this.app.moving && this.col()) this.render(); };
 
@@ -3416,10 +3364,13 @@
         };
 
         this.start = function () {
+            addClass(document.body, 'aurora-page');
             if (app) app.start();
             else {
                 Lampa.Controller.add('content', {
                     toggle: function () {},
+                    left: function () { Lampa.Controller.toggle('menu'); },
+                    up: function () { Lampa.Controller.toggle('head'); },
                     back: function () { Lampa.Activity.backward(); }
                 });
                 Lampa.Controller.toggle('content');
@@ -3428,7 +3379,10 @@
 
         this.pause = function () {};
 
-        this.stop = function () { if (app) app.stop(); };
+        this.stop = function () {
+            removeClass(document.body, 'aurora-page');
+            if (app) app.stop();
+        };
 
         this.destroy = function () {
             if (app) {
@@ -3442,112 +3396,244 @@
         };
     }
 
-    /* ==================================================================
-     *  Регистрация: компонент, пункт меню, настройки, автозапуск
-     * ================================================================== */
-
-    function openAurora(replace) {
-        var params = { url: '', title: 'AURORA CINEMA', component: COMPONENT, page: 1 };
-        try {
-            if (replace) Lampa.Activity.replace(params, true);
-            else Lampa.Activity.push(params);
-        } catch (e) { log('open', e); }
+    function isAuroraObject(obj) {
+        return !!(obj && obj.activity && obj.activity.component instanceof AuroraComponent);
     }
 
-    function addMenuItem() {
-        var svg = '<svg viewBox="0 0 48 48" width="36" height="36"><path d="M6 34c6-14 12-22 18-22s12 8 18 22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="12" r="3" fill="currentColor"/></svg>';
+    /* Открыть экран AURORA (если он уже открыт — просто вернуть фокус) */
+    function openPage(page, params, title) {
+        try {
+            var cur = Lampa.Activity.active();
+            if (isAuroraObject(cur) && cur.aurora_page === page && JSON.stringify(cur.aurora_params || {}) === JSON.stringify(params || {})) {
+                Lampa.Controller.toggle('content');
+                return;
+            }
+            Lampa.Activity.push({ url: '', title: title || 'AURORA', component: COMPONENT, aurora_page: page, aurora_params: params || {}, page: 1 });
+        } catch (e) { log('open page', e); }
+    }
+
+    /* ==================================================================
+     *  Встраивание в Lampa
+     * ================================================================== */
+
+    function applyTheme() {
+        toggleClass(document.body, 'aurora-theme', themeOn());
+        var fx = resolveFx();
+        document.body.className = document.body.className.replace(/\baurora-fx-\w+\b/g, '').replace(/\s+/g, ' ');
+        addClass(document.body, 'aurora-fx-' + fx);
+        if (!themeOn() || !boolSetting(NS + 'bg', true)) Stage.clear();
+        for (var i = 0; i < instances.length; i++) instances[i].applyFx();
+    }
+
+    /* 1. Главная Lampa → главная AURORA (компонент «main» подменяется обёрткой) */
+    var OriginalMain = null;
+
+    function replaceMainEnabled() { return themeOn() && boolSetting(NS + 'replace_main', true); }
+
+    function overrideMain() {
+        if (!Lampa.Component.get) return false;
+        var orig = Lampa.Component.get('main');
+        if (!orig || orig.aurora_wrapper) return !!orig;
+        OriginalMain = orig;
+        var Wrapped = function (object) {
+            if (replaceMainEnabled()) {
+                object.aurora_page = 'home';
+                return new AuroraComponent(object);
+            }
+            return new OriginalMain(object);
+        };
+        Wrapped.aurora_wrapper = true;
+        Lampa.Component.add('main', Wrapped);
+        return true;
+    }
+
+    /* Если штатная главная уже была создана до загрузки плагина — пересоздаём её */
+    function refreshStartScreen() {
+        var cur = null;
+        try { cur = Lampa.Activity.active(); } catch (e) {}
+        if (!cur || !cur.activity) return;
+        var staleAurora = cur.component === COMPONENT && !isAuroraObject(cur);
+        var plainMain = cur.component === 'main' && replaceMainEnabled() && !isAuroraObject(cur);
+        if (staleAurora || plainMain) {
+            setTimeout(function () {
+                try {
+                    if (plainMain && !OriginalMain) Lampa.Activity.replace({ url: '', title: cur.title || T('home'), component: COMPONENT, aurora_page: 'home', page: 1 }, true);
+                    else Lampa.Activity.replace();
+                } catch (e) { log('refresh', e); }
+            }, 0);
+        }
+    }
+
+    /* 2. Пункты главного меню Lampa открывают экраны AURORA */
+    function hookMenu() {
+        Lampa.Listener.follow('menu', function (e) {
+            if (!e || e.type !== 'action' || typeof e.abort !== 'function') return;
+            if (!themeOn() || !boolSetting(NS + 'menu_screens', true)) return;
+            var map = { movie: 'movies', tv: 'tv', anime: 'anime', cartoon: 'cartoons' };
+            if (map[e.action]) {
+                e.abort();
+                openPage('catalog', { kind: map[e.action] }, T(map[e.action]));
+            } else if (e.action === 'search') {
+                e.abort();
+                openPage('search', {}, T('search'));
+            } else if (e.action === 'main' && !OriginalMain && replaceMainEnabled()) {
+                e.abort();
+                openPage('home', {}, T('home'));
+            }
+        });
+    }
+
+    /* «Коллекции» — штатная кнопка в главном меню Lampa */
+    function addCollectionsToMenu() {
+        var svg = '<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON_PATHS.collections + '</svg>';
+        var action = function () { openPage('collections', {}, T('collections')); };
         try {
             if (Lampa.Menu && typeof Lampa.Menu.addButton === 'function') {
-                Lampa.Menu.addButton(svg, 'AURORA', function () { openAurora(false); });
+                var btn = Lampa.Menu.addButton(svg, T('collections'), action);
+                if (btn && btn.attr) btn.attr('data-action', 'aurora_collections');
                 return;
             }
         } catch (e) {}
         try {
-            var li = $('<li class="menu__item selector" data-action="aurora_cinema"><div class="menu__ico">' + svg + '</div><div class="menu__text">AURORA</div></li>');
-            li.on('hover:enter', function () { openAurora(false); });
-            $('.menu .menu__list').eq(0).prepend(li);
+            var li = $('<li class="menu__item selector" data-action="aurora_collections"><div class="menu__ico">' + svg + '</div><div class="menu__text">' + esc(T('collections')) + '</div></li>');
+            li.on('hover:enter', action);
+            $('.menu .menu__list').eq(0).append(li);
         } catch (e) { log('menu', e); }
     }
 
+    /* 3. Страница фильма Lampa: кинофон, логотип вместо названия, студии, тип */
+    function pickLogo(movie) {
+        var logos = movie && movie.images && isArray(movie.images.logos) ? movie.images.logos : [];
+        if (!logos.length) return '';
+        var lang = String(tmdbLang()).slice(0, 2);
+        var pick = function (code) {
+            for (var i = 0; i < logos.length; i++) if (logos[i] && logos[i].file_path && logos[i].iso_639_1 === code) return logos[i];
+            return null;
+        };
+        var l = pick(lang) || pick('en') || pick(null) || logos[0];
+        return l && l.file_path ? tmdbImg(l.file_path, 'w500') : '';
+    }
+
+    function enhanceFull(e) {
+        var movie = e.data && e.data.movie;
+        var body = e.body && e.body[0] ? e.body[0] : null;
+        if (!movie || !body) return;
+        var cur = null;
+        try { cur = Lampa.Activity.active(); } catch (er) {}
+        if (cur && cur.component === 'full') Stage.setItem(movie);
+
+        var fs = body.querySelector('.full-start-new');
+        if (!fs || fs._aurora) return;
+        fs._aurora = true;
+        addClass(fs, 'aur-full');
+
+        var titleEl = fs.querySelector('.full-start-new__title');
+        var logo = pickLogo(movie);
+        if (titleEl && logo) {
+            var img = new Image();
+            img.className = 'aur-full__logo';
+            img.alt = titleOf(movie);
+            img.onload = function () {
+                img.onload = img.onerror = null;
+                titleEl.textContent = '';
+                titleEl.appendChild(img);
+                addClass(titleEl, 'aur-has-logo');
+            };
+            img.onerror = function () { img.onload = img.onerror = null; };
+            img.src = logo;
+        }
+
+        var headEl = fs.querySelector('.full-start-new__head');
+        if (headEl) {
+            var type = dom('<span class="aur-full__type"></span>');
+            type.textContent = typeOf(movie) === 'tv' ? T('series') : T('movie');
+            headEl.insertBefore(type, headEl.firstChild);
+            removeClass(headEl, 'hide');
+        }
+
+        var details = fs.querySelector('.full-start-new__details');
+        if (details && details.parentNode && movie.overview) {
+            var descr = dom('<div class="aur-full__descr"></div>');
+            descr.textContent = movie.overview;
+            details.parentNode.insertBefore(descr, details.nextSibling);
+        }
+
+        var companies = isArray(movie.production_companies) ? movie.production_companies.slice(0, 4) : [];
+        var rate = fs.querySelector('.full-start-new__rate-line');
+        if (companies.length && rate && rate.parentNode) {
+            var row = dom('<div class="aur-full__studios"></div>');
+            for (var i = 0; i < companies.length; i++) {
+                var c = companies[i];
+                if (!c || !c.name) continue;
+                var chip = dom('<div class="aur-studio"></div>');
+                if (c.logo_path) {
+                    var li = document.createElement('img');
+                    li.alt = c.name;
+                    li.src = tmdbImg(c.logo_path, 'w185');
+                    (function (chipEl, name, image) {
+                        image.onerror = function () { image.onerror = null; chipEl.textContent = name; addClass(chipEl, 'is-text'); };
+                    })(chip, c.name, li);
+                    chip.appendChild(li);
+                } else {
+                    chip.textContent = c.name;
+                    addClass(chip, 'is-text');
+                }
+                row.appendChild(chip);
+            }
+            rate.parentNode.insertBefore(row, rate);
+        }
+    }
+
+    function hookFull() {
+        Lampa.Listener.follow('full', function (e) {
+            if (!e || e.type !== 'complite' || !themeOn()) return;
+            try { enhanceFull(e); } catch (er) { log('full', er && er.stack ? er.stack : er); }
+        });
+        Lampa.Listener.follow('activity', function (e) {
+            if (!e || e.type !== 'start' || !themeOn()) return;
+            if (isAuroraObject(e.object)) return;
+            if (e.component === 'full' && e.object && e.object.card && e.object.card.backdrop_path) Stage.setItem(e.object.card);
+            else Stage.clear();
+        });
+    }
+
+    /* 4. Настройки */
     function addSettings() {
         if (!Lampa.SettingsApi || !Lampa.SettingsApi.addComponent) return;
+        var svg = '<svg viewBox="0 0 48 48" width="36" height="36"><path d="M6 34c6-14 12-22 18-22s12 8 18 22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="12" r="3" fill="#fff"/></svg>';
         try {
-            Lampa.SettingsApi.addComponent({
-                component: COMPONENT,
-                name: 'AURORA CINEMA',
-                icon: '<svg viewBox="0 0 48 48" width="36" height="36"><path d="M6 34c6-14 12-22 18-22s12 8 18 22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="12" r="3" fill="#fff"/></svg>'
-            });
-            Lampa.SettingsApi.addParam({
-                component: COMPONENT,
-                param: { name: NS + 'autostart', type: 'trigger', 'default': true },
-                field: { name: T('set_autostart'), description: T('set_autostart_descr') }
-            });
-            var fxValues = {};
-            fxValues.auto = T('fx_auto');
-            fxValues.high = T('fx_high');
-            fxValues.balanced = T('fx_balanced');
-            fxValues.lite = T('fx_lite');
-            Lampa.SettingsApi.addParam({
-                component: COMPONENT,
-                param: { name: NS + 'fx', type: 'select', values: fxValues, 'default': 'auto' },
-                field: { name: T('set_fx'), description: T('set_fx_descr') },
-                onChange: function () { for (var i = 0; i < instances.length; i++) instances[i].applyFx(); }
-            });
-            Lampa.SettingsApi.addParam({
-                component: COMPONENT,
-                param: { name: NS + 'bg', type: 'trigger', 'default': true },
-                field: { name: T('set_bg'), description: T('set_bg_descr') },
-                onChange: function () { for (var i = 0; i < instances.length; i++) instances[i].applyFx(); }
-            });
-            Lampa.SettingsApi.addParam({
-                component: COMPONENT,
-                param: { name: NS + 'hero_autoplay', type: 'trigger', 'default': true },
-                field: { name: T('set_autoplay'), description: T('set_autoplay_descr') }
-            });
+            Lampa.SettingsApi.addComponent({ component: COMPONENT, name: 'AURORA CINEMA', icon: svg });
+            var add = function (name, type, def, title, descr, onChange, values) {
+                var p = { name: NS + name, type: type, 'default': def };
+                if (values) p.values = values;
+                Lampa.SettingsApi.addParam({ component: COMPONENT, param: p, field: { name: title, description: descr }, onChange: onChange });
+            };
+            add('theme', 'trigger', true, T('set_theme'), T('set_theme_descr'), applyTheme);
+            add('replace_main', 'trigger', true, T('set_main'), T('set_main_descr'));
+            add('menu_screens', 'trigger', true, T('set_menu'), T('set_menu_descr'));
+            var fx = {};
+            fx.auto = T('fx_auto'); fx.high = T('fx_high'); fx.balanced = T('fx_balanced'); fx.lite = T('fx_lite');
+            add('fx', 'select', 'auto', T('set_fx'), T('set_fx_descr'), applyTheme, fx);
+            add('bg', 'trigger', true, T('set_bg'), T('set_bg_descr'), applyTheme);
+            add('hero_autoplay', 'trigger', true, T('set_autoplay'), T('set_autoplay_descr'));
         } catch (e) { log('settings', e); }
-    }
-
-    function isAuroraActivity(a) {
-        return a && a.component === COMPONENT && a.activity && a.activity.component instanceof AuroraComponent;
-    }
-
-    function autostart() {
-        var deep = window.start_deep_link;
-        var deepAurora = deep && deep.component === COMPONENT;
-        if (!deepAurora && (!boolSetting(NS + 'autostart', true) || deep)) return;
-        var tryReplace = function (a) {
-            if (!a) return false;
-            /* Активность AURORA, созданная до загрузки плагина, превратилась в заглушку — пересоздаём */
-            var stale = a.component === COMPONENT && !isAuroraActivity(a);
-            if (stale || (a.component === 'main' && !deep)) {
-                var count = 1;
-                try { count = Lampa.Activity.all ? Lampa.Activity.all().length : 1; } catch (e) {}
-                if (count <= 1) { setTimeout(function () { openAurora(true); }, 0); return true; }
-            }
-            return true;
-        };
-        var current = null;
-        try { current = Lampa.Activity.active(); } catch (e) {}
-        if (current && current.component) { tryReplace(current); return; }
-        /* Активность ещё не создана: ждём первый старт */
-        var once = function (e) {
-            if (e.type !== 'start') return;
-            Lampa.Listener.remove('activity', once);
-            tryReplace(e.object);
-        };
-        Lampa.Listener.follow('activity', once);
     }
 
     function init() {
         if (window.aurora_cinema_inited) return;
         window.aurora_cinema_inited = true;
         try {
+            addSettings();
             injectStyles(resolveFx());
+            Stage.build();
+            applyTheme();
             Collections.load();
             Lampa.Component.add(COMPONENT, AuroraComponent);
-            addSettings();
-            addMenuItem();
-            autostart();
+            overrideMain();
+            hookMenu();
+            hookFull();
+            addCollectionsToMenu();
+            refreshStartScreen();
             log('ready', VERSION);
         } catch (e) {
             log('init error', e && e.stack ? e.stack : e);
