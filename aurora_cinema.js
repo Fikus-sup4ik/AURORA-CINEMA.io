@@ -6,8 +6,8 @@
  *  - оформление AURORA для штатного главного меню, шапки, карточек, рядов,
  *    страницы фильма (кинофон, логотип вместо названия, студии), селектов и настроек;
  *  - «Главная» Lampa заменяется главной AURORA (динамический баннер, ряды);
- *  - пункты главного меню «Фильмы», «Сериалы», «Аниме», «Мультфильмы», «Поиск»
- *    открывают экраны AURORA (фильтры, сортировка, подгрузка, экранная клавиатура);
+ *  - пункты главного меню «Фильмы», «Сериалы», «Аниме», «Мультфильмы»
+ *    открывают экраны AURORA (фильтры, сортировка, подгрузка); поиск — штатный Lampa;
  *  - в главное меню Lampa добавлен пункт «Коллекции».
  *
  * Данные: TMDB через встроенные в Lampa Lampa.TMDB / Lampa.Reguest
@@ -179,11 +179,7 @@
             reset: 'Сбросить', type: 'Тип', genre: 'Жанр', year: 'Год', sort: 'Сортировка', rating: 'Рейтинг',
             any: 'Любой', all: 'Все', sort_popular: 'Популярные', sort_rating: 'По рейтингу', sort_date: 'Сначала новые',
             sort_revenue: 'По сборам', sort_votes: 'По числу оценок', rating_from: 'от {n}', decade: '{n}-е',
-            movie: 'Фильм', series: 'Сериал', results: 'Результатов: {n}', loading: 'Загрузка…',
-            search_hint: 'Наберите название на экранной клавиатуре', search_history: 'История запросов',
-            search_popular: 'Популярно сегодня', suggestions: 'Подсказки', persons: 'Персоны', in_library: 'В вашей библиотеке',
-            clear_history: 'Очистить историю', system_keyboard: 'Системная клавиатура', search_everywhere: 'Искать в источниках Lampa',
-            space: 'Пробел', clear: 'Очистить', find: 'Найти', create_collection: 'Создать коллекцию',
+            movie: 'Фильм', series: 'Сериал', results: 'Результатов: {n}', loading: 'Загрузка…', create_collection: 'Создать коллекцию',
             collection_name: 'Название коллекции', rename: 'Переименовать', delete_collection: 'Удалить коллекцию',
             delete: 'Удалить', open: 'Открыть', move: 'Переместить', move_start: 'В начало', move_end: 'В конец',
             move_left: 'Сдвинуть влево', move_right: 'Сдвинуть вправо', move_to: 'Перенести в коллекцию…',
@@ -220,11 +216,7 @@
             reset: 'Reset', type: 'Type', genre: 'Genre', year: 'Year', sort: 'Sort', rating: 'Rating',
             any: 'Any', all: 'All', sort_popular: 'Popular', sort_rating: 'Top rated', sort_date: 'Newest',
             sort_revenue: 'Box office', sort_votes: 'Most voted', rating_from: '{n}+', decade: '{n}s',
-            movie: 'Movie', series: 'Series', results: 'Results: {n}', loading: 'Loading…',
-            search_hint: 'Type a title using the on-screen keyboard', search_history: 'Recent searches',
-            search_popular: 'Trending today', suggestions: 'Suggestions', persons: 'People', in_library: 'In your library',
-            clear_history: 'Clear history', system_keyboard: 'System keyboard', search_everywhere: 'Search in Lampa sources',
-            space: 'Space', clear: 'Clear', find: 'Search', create_collection: 'Create collection',
+            movie: 'Movie', series: 'Series', results: 'Results: {n}', loading: 'Loading…', create_collection: 'Create collection',
             collection_name: 'Collection name', rename: 'Rename', delete_collection: 'Delete collection',
             delete: 'Delete', open: 'Open', move: 'Move', move_start: 'Move to start', move_end: 'Move to end',
             move_left: 'Move left', move_right: 'Move right', move_to: 'Move to collection…',
@@ -248,7 +240,7 @@
             exit_hint: 'Press Back again for menu', person: 'Person', recent: 'Recent', trending: 'Trending',
             set_theme: 'AURORA look', set_theme_descr: 'AURORA style for all of Lampa: menu, header, cards, title page',
             set_main: 'AURORA home', set_main_descr: 'The “Home” item and the start screen open the AURORA home',
-            set_menu: 'AURORA menu sections', set_menu_descr: 'Movies, TV, Anime, Animation and Search from the main menu open AURORA screens'
+            set_menu: 'AURORA menu sections', set_menu_descr: 'Movies, TV, Anime and Animation from the main menu open AURORA screens'
         }
     };
 
@@ -296,10 +288,6 @@
         reset: '<path d="M4 4v6h6"/><path d="M4.5 15a8 8 0 1 0 1.9-8.3L4 10"/>',
         trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
         edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
-        keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
-        globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
-        backspace: '<path d="M21 5H8l-6 7 6 7h13z"/><path d="m11 9 6 6M17 9l-6 6"/>',
-        space: '<path d="M4 10v4h16v-4"/>',
         user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
         lang: '<path d="M4 5h9M8.5 3v2M6 5c0 4 3 7 6 8M11 5c0 4-3 8-7 9"/><path d="m13 21 4-9 4 9M14.5 18h5"/>'
     };
@@ -355,11 +343,8 @@
         '.aur-act.aur-focus .aur-act__value{color:#4b2bd6}',
         '.aur-main{position:absolute;left:0;top:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}',
         '.aur-root.has-bar .aur-main{top:4.6em}',
-        '.aur-main::-webkit-scrollbar,.aur-track::-webkit-scrollbar,.aur-pane::-webkit-scrollbar{display:none}',
+        '.aur-main::-webkit-scrollbar,.aur-track::-webkit-scrollbar{display:none}',
         '.aur-nav-row{margin-top:0}',
-        '.aur-chip--nav{height:3em;padding:0 1.4em;font-weight:700}',
-        '.aur-chip--nav .aur-ico{width:1.3em;height:1.3em;opacity:1;color:var(--aur-teal)}',
-        '.aur-chip--nav.aur-focus .aur-ico{color:#4b2bd6}',
         '.aur-page{padding:0 0 6em 0;opacity:1}',
         '.aur-root.is-home .aur-page{padding-top:0}',
         '.aur-page--fill{height:100%;padding-bottom:0}',
@@ -367,7 +352,7 @@
         '@keyframes aurPageIn{0%{opacity:0;transform:translate3d(0,1.5em,0)}100%{opacity:1;transform:none}}',
 
         /* ---- Hero ---- */
-        '.aur-hero{position:relative;min-height:27em;padding:3.2em 3em 1.2em 2.6em;max-width:62em}',
+        '.aur-hero{position:relative;min-height:33em;padding:4.2em 3em 1.6em 2.6em;max-width:64em}',
         '.aur-hero__kicker{display:inline-flex;align-items:center;font-size:.85em;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--aur-teal)}',
         '.aur-hero__kicker:before{content:"";width:2.2em;height:.18em;margin-right:.8em;border-radius:.1em;background:var(--aur-grad)}',
         '.aur-hero__title{font-family:"Unbounded","Manrope",sans-serif;font-size:3.4em;font-weight:800;line-height:1.08;margin:.32em 0 .3em;letter-spacing:-.01em;',
@@ -461,29 +446,6 @@
         '.aur-person__name{margin-top:.7em;font-weight:700;line-height:1.25;max-height:2.5em;overflow:hidden}',
         '.aur-person.aur-focus .aur-person__photo{box-shadow:0 0 0 .2em #fff,0 0 0 .42em rgba(46,230,255,.55)}',
 
-        /* ---- Поиск ---- */
-        '.aur-search{display:flex;padding:0 2.4em 0 2.6em;height:100%}',
-        '.aur-kb{width:31em;flex-shrink:0;padding-top:.4em}',
-        '.aur-kb__field{display:flex;align-items:center;height:3.6em;padding:0 1.2em;border-radius:1.1em;margin-bottom:1em;background:var(--aur-glass-solid);border:1px solid rgba(46,230,255,.35);box-shadow:0 0 2em rgba(46,230,255,.12) inset}',
-        '.aur-kb__field .aur-ico{color:var(--aur-cyan)}',
-        '.aur-kb__value{margin-left:.8em;font-size:1.3em;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-grow:1}',
-        '.aur-kb__value.is-empty{color:var(--aur-faint);font-weight:500;font-size:1.02em}',
-        '.aur-kb__caret{display:inline-block;width:.12em;height:1.1em;margin-left:.1em;background:var(--aur-cyan);vertical-align:-.15em}',
-        '.aur-fx-high .aur-kb__caret,.aur-fx-balanced .aur-kb__caret{animation:aurBlink 1s steps(1) infinite}',
-        '@keyframes aurBlink{50%{opacity:0}}',
-        '.aur-kb__row{display:flex;margin-bottom:.45em}',
-        '.aur-key{flex:1;height:2.55em;margin-right:.4em;border-radius:.7em;display:flex;align-items:center;justify-content:center;background:rgba(20,28,66,.6);border:1px solid var(--aur-line);font-weight:700;font-size:1.02em;cursor:pointer;min-width:0}',
-        '.aur-key:last-child{margin-right:0}',
-        '.aur-key .aur-ico{width:1.3em;height:1.3em}',
-        '.aur-key--wide{flex:2.4}',
-        '.aur-key--accent{background:linear-gradient(120deg,rgba(46,242,196,.35),rgba(155,107,255,.4))}',
-        '.aur-key.aur-focus{background:#fff;color:#04050d;border-color:#fff;box-shadow:0 0 0 .18em rgba(46,230,255,.55)}',
-        '.aur-pane{flex-grow:1;min-width:0;margin-left:2em;overflow:hidden;position:relative;height:100%}',
-        '.aur-pane .aur-section{margin-top:2.2em}',
-        '.aur-pane .aur-section:first-child{margin-top:.4em}',
-        '.aur-pane .aur-section__head,.aur-pane .aur-msg,.aur-pane .aur-hint{padding-left:0;margin-left:0}',
-        '.aur-pane .aur-track{padding-left:.2em;margin-left:-.2em}',
-
         /* ---- Подсказка режима перемещения ---- */
         '.aur-banner{position:absolute;left:50%;bottom:2.2em;z-index:9;transform:translateX(-50%);padding:.9em 1.6em;border-radius:1.4em;background:var(--aur-glass-solid);border:1px solid rgba(46,242,196,.5);font-weight:700;box-shadow:0 1em 3em rgba(0,0,0,.6);white-space:nowrap}',
 
@@ -491,6 +453,33 @@
         '.aur-fx-lite .aur-card.aur-focus,.aur-fx-lite .aur-tile.aur-focus,.aur-fx-lite .aur-btn.aur-focus{transform:none}',
         '.aur-fx-lite .aur-card__media{box-shadow:none}',
         '.aur-fx-lite .aur-bg__img{transition:none}',
+
+        /* ---- Улучшения главной ---- */
+        '.aur-hero__title.has-logo{line-height:0;margin:.45em 0 .55em;background:none;filter:none}',
+        '.aur-hero__logo{display:block;max-width:28em;max-height:9.5em;width:auto;height:auto;filter:drop-shadow(0 .25em 1.2em rgba(0,0,0,.7))}',
+        '.aur-fx-high .aur-hero__logo,.aur-fx-balanced .aur-hero__logo{animation:aurLogoIn .7s cubic-bezier(.2,.8,.2,1) both}',
+        '@keyframes aurLogoIn{0%{opacity:0;transform:translate3d(0,1.2em,0) scale(.97)}100%{opacity:1;transform:none}}',
+        '.aur-hero__title{background:linear-gradient(180deg,#fff 30%,#cfd8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 .08em .6em rgba(0,0,0,.6))}',
+        '.aur-hero__text{text-shadow:0 .05em .6em rgba(0,0,0,.6)}',
+        '.aur-card__media:before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);pointer-events:none}',
+        '.aur-card__img{transform:scale(1.001)}',
+        '.aur-fx-high .aur-card__img{transition:opacity .35s ease,transform .6s cubic-bezier(.2,.8,.2,1)}',
+        '.aur-fx-high .aur-card.aur-focus .aur-card__img{transform:scale(1.06)}',
+        '.aur-card.aur-focus .aur-card__media{box-shadow:0 0 0 .18em #fff,0 0 1.6em .2em rgba(46,230,255,.45),0 1.4em 3.4em rgba(155,107,255,.5)}',
+        '.aur-card__overlay{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:2.8em 1em 1.3em;background:linear-gradient(0deg,rgba(4,5,13,.95) 0%,rgba(4,5,13,.6) 55%,rgba(4,5,13,0) 100%)}',
+        '.aur-card__otitle{font-weight:800;font-size:1.15em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+        '.aur-card__ometa{margin-top:.25em;font-size:.85em;color:rgba(232,236,255,.65);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+        '.aur-card--wide .aur-card__progress{z-index:3;bottom:.6em}',
+        '.aur-card--wide .aur-card__rate{z-index:3}',
+        '.aur-chip--nav{height:3.4em;padding:0 1.3em 0 .45em;border-radius:1.7em;background:linear-gradient(120deg,rgba(20,28,66,.75),rgba(12,17,42,.75));border:1px solid rgba(160,180,255,.18)}',
+        '.aur-chip__bubble{width:2.5em;height:2.5em;margin-right:.7em;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(46,242,196,.3),rgba(155,107,255,.38));color:#fff}',
+        '.aur-chip__bubble .aur-ico{width:1.25em;height:1.25em;margin:0;opacity:1;color:#fff}',
+        '.aur-chip--nav.aur-focus .aur-chip__bubble{background:linear-gradient(135deg,#2ef2c4,#9b6bff)}',
+        '.aur-chip--nav.aur-focus{transform:scale(1.05)}',
+        '.aur-fx-high .aur-chip--nav,.aur-fx-balanced .aur-chip--nav{transition:transform .18s ease}',
+        '.aur-section__title{font-size:1.5em}',
+        '.aur-section__count{padding:.1em .55em;border-radius:.6em;background:rgba(255,255,255,.07);font-size:.9em;color:var(--aur-dim)}',
+        '.aur-section__count:empty{display:none}',
 
         /* ==== Тема AURORA для штатного интерфейса Lampa ==== */
         'body.aurora-theme{background:#04050d}',
@@ -531,20 +520,57 @@
         'body.aurora-theme .simple-button.focus,body.aurora-theme .button.focus{background:var(--aur-grad-light);color:#050714}',
 
         /* страница фильма */
-        'body.aurora-theme .full-start-new.aur-full{min-height:calc(100vh - 6em);display:flex;flex-direction:column;justify-content:flex-end}',
+        'body.aurora-theme .full-start-new.aur-full{position:relative;min-height:calc(100vh - 5em);display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:3.2em}',
         'body.aurora-theme .aur-full .full-start-new__left{display:none}',
-        'body.aurora-theme .aur-full .full-start-new__right{max-width:48em}',
-        'body.aurora-theme .aur-full .full-start-new__title{font-weight:800;text-shadow:0 .1em 1.2em rgba(0,0,0,.6)}',
-        'body.aurora-theme .aur-full .full-start-new__title.aur-has-logo{margin-bottom:.6em}',
-        '.aur-full__logo{display:block;max-width:22em;max-height:7.5em;width:auto;height:auto;filter:drop-shadow(0 .2em .8em rgba(0,0,0,.65))}',
-        '.aur-full__type{display:inline-block;padding:.1em .6em;margin-right:.6em;border-radius:.5em;background:linear-gradient(120deg,rgba(46,242,196,.3),rgba(155,107,255,.35));border:1px solid rgba(46,242,196,.45);color:#fff;font-weight:700}',
-        '.aur-full__studios{display:flex;flex-wrap:wrap;align-items:center;margin:.2em 0 .9em}',
-        '.aur-studio{display:flex;align-items:center;height:2.2em;padding:.3em .8em;margin:0 .6em .4em 0;border-radius:1.1em;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}',
-        '.aur-studio img{max-height:1.5em;max-width:7em;filter:brightness(0) invert(1)}',
-        '.aur-studio.is-text{font-weight:700;font-size:.9em}',
-        '.aur-full__descr{max-width:42em;margin:.8em 0 .4em;font-size:1.05em;line-height:1.5;color:rgba(232,236,255,.78);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}',
-        'body.aurora-theme .aur-full .full-start__rate{border-radius:.6em}',
-        'body.aurora-theme .aur-full .full-start-new__details{color:rgba(232,236,255,.8)}',
+        'body.aurora-theme .aur-full .full-start-new__body{align-items:flex-end}',
+        'body.aurora-theme .aur-full .full-start-new__right{max-width:50em;position:relative}',
+        /* шапка: год · страны */
+        'body.aurora-theme .aur-full .full-start-new__head{color:rgba(232,236,255,.62);font-size:1.05em;letter-spacing:.04em;margin-bottom:.9em}',
+        /* название / логотип */
+        'body.aurora-theme .aur-full .full-start-new__title{font-weight:800;font-size:3.6em;line-height:1.05;letter-spacing:-.01em;color:#fff;text-shadow:0 .08em 1em rgba(0,0,0,.65);margin-bottom:.25em}',
+        'body.aurora-theme .aur-full .full-start-new__title.aur-has-logo{font-size:1em;margin-bottom:1.1em;line-height:0}',
+        '.aur-full__logo{display:block;max-width:30em;max-height:10em;width:auto;height:auto;filter:drop-shadow(0 .25em 1.2em rgba(0,0,0,.75)) drop-shadow(0 0 2.4em rgba(79,141,255,.18))}',
+        'body.aurora-fx-high .aur-full__logo,body.aurora-fx-balanced .aur-full__logo{animation:aurLogoIn .8s cubic-bezier(.2,.8,.2,1) both}',
+        '@keyframes aurLogoIn{0%{opacity:0;transform:translate3d(0,1.2em,0) scale(.97)}100%{opacity:1;transform:none}}',
+        'body.aurora-theme .aur-full .full-start-new__tagline{font-size:1.25em;font-style:italic;color:rgba(232,236,255,.7);margin:-.2em 0 .9em}',
+        /* тип · жанры */
+        '.aur-full__meta{display:flex;flex-wrap:wrap;align-items:center;margin:0 0 1em;font-size:1.25em;font-weight:600;color:#fff}',
+        '.aur-full__meta > span{display:inline-flex;align-items:center}',
+        '.aur-full__meta > span + span:before{content:"";width:.32em;height:.32em;margin:0 .65em;border-radius:50%;background:linear-gradient(120deg,#2ef2c4,#9b6bff)}',
+        '.aur-full__kind{padding:.12em .65em;border-radius:.55em;background:linear-gradient(120deg,rgba(46,242,196,.28),rgba(155,107,255,.34));border:1px solid rgba(46,242,196,.5);font-weight:800}',
+        '.aur-full__meta > span.aur-full__kind + span:before{display:none}',
+        '.aur-full__meta > span.aur-full__kind{margin-right:.7em}',
+        /* студии */
+        '.aur-full__studios{display:flex;flex-wrap:wrap;align-items:center;margin:0 0 1.1em}',
+        '.aur-studio{display:flex;align-items:center;height:2.5em;padding:.35em 1em;margin:0 .6em .5em 0;border-radius:1.25em;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}',
+        'body.aurora-fx-high .aur-studio{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}',
+        '.aur-studio img{max-height:1.55em;max-width:8em;filter:brightness(0) invert(1);opacity:.92}',
+        '.aur-studio.is-text{font-weight:700;font-size:.92em;letter-spacing:.02em}',
+        /* рейтинги */
+        'body.aurora-theme .aur-full .full-start-new__rate-line{flex-wrap:wrap;margin-bottom:1.2em}',
+        'body.aurora-theme .aur-full .full-start__rate{display:flex;align-items:baseline;font-size:1.5em;margin:0 .7em .4em 0!important;padding:.28em .7em;border-radius:.7em;background:rgba(10,14,36,.55);border:1px solid rgba(255,255,255,.12)}',
+        'body.aurora-theme .aur-full .full-start__rate > div:first-child{width:auto;height:auto;background:none;font-weight:800;color:#fff}',
+        'body.aurora-theme .aur-full .full-start__rate > div:last-child{font-size:.55em;font-weight:900;letter-spacing:.08em;padding:0 0 0 .55em}',
+        'body.aurora-theme .aur-full .rate--tmdb > div:last-child{background:linear-gradient(120deg,#2ef2c4,#4f8dff);-webkit-background-clip:text;background-clip:text;color:transparent}',
+        'body.aurora-theme .aur-full .rate--imdb > div:last-child{color:#f5c518}',
+        'body.aurora-theme .aur-full .rate--kp > div:last-child{color:#ff8a2b}',
+        'body.aurora-theme .aur-full .full-start__pg,body.aurora-theme .aur-full .full-start__status{font-size:1.05em;font-weight:700;padding:.3em .7em;margin:0 .7em .4em 0;border-radius:.7em;border:1px solid rgba(46,242,196,.5);color:#c9fff2;background:rgba(46,242,196,.08)}',
+        /* детали и описание */
+        'body.aurora-theme .aur-full .full-start-new__details{color:rgba(232,236,255,.75);font-size:1.05em;margin-bottom:.4em}',
+        'body.aurora-theme .aur-full .full-start-new__split{color:#9b6bff}',
+        '.aur-full__descr{max-width:44em;margin:.6em 0 1.2em;font-size:1.12em;line-height:1.55;color:rgba(232,236,255,.8);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 .05em .6em rgba(0,0,0,.6)}',
+        'body.aurora-theme .aur-full .full-start-new__reactions{opacity:.7;min-height:0;margin-bottom:1em}',
+        /* кнопки */
+        'body.aurora-theme .aur-full .full-start-new__buttons{margin-top:.4em}',
+        'body.aurora-theme .aur-full .full-start__button{height:3.6em;min-width:3.6em;padding:0 1.1em;margin-right:.8em;border-radius:1.8em;justify-content:center;background:rgba(14,20,50,.55);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 .6em 1.6em rgba(0,0,0,.35)}',
+        'body.aurora-fx-high .aur-full .full-start__button{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}',
+        'body.aurora-theme .aur-full .full-start__button.focus{background:linear-gradient(120deg,#c9fff2 0%,#bcd3ff 50%,#e3d2ff 100%);color:#050714;border-color:transparent;transform:scale(1.06);box-shadow:0 0 0 .2em rgba(46,230,255,.55),0 .9em 2.6em rgba(155,107,255,.55)}',
+        'body.aurora-fx-high .aur-full .full-start__button,body.aurora-fx-balanced .aur-full .full-start__button{transition:transform .18s ease,box-shadow .18s ease,background .18s}',
+        'body.aurora-theme .aur-full .full-start__button.button--play:not(.focus){background:linear-gradient(120deg,rgba(46,242,196,.85),rgba(79,141,255,.85) 55%,rgba(155,107,255,.9));color:#04050d;border-color:transparent}',
+        /* сцена страницы фильма: медленный «наезд камеры» */
+        'body.aurora-fx-high.aurora-on-full .aurora-stage__img.is-on{animation:aurKen 28s ease-in-out infinite alternate}',
+        '@keyframes aurKen{0%{transform:scale(1.02) translate3d(0,0,0)}100%{transform:scale(1.1) translate3d(-1.5%,-1%,0)}}',
+        'body.aurora-on-full .aurora-stage__shade{background:linear-gradient(90deg,rgba(4,5,13,.97) 0%,rgba(4,5,13,.82) 28%,rgba(4,5,13,.3) 58%,rgba(4,5,13,.15) 100%),linear-gradient(0deg,rgba(4,5,13,1) 0%,rgba(4,5,13,.5) 30%,rgba(4,5,13,0) 55%),radial-gradient(ellipse at 18% 100%,rgba(79,141,255,.22),rgba(79,141,255,0) 55%)}',
 
         /* выпадающие списки, настройки, модальные окна */
         'body.aurora-theme .selectbox__content,body.aurora-theme .settings__content,body.aurora-theme .modal__content{background:linear-gradient(180deg,#0d1334,#070a1d);border-left:1px solid var(--aur-line)}',
@@ -555,8 +581,8 @@
         'body.aurora-theme .noty{background:linear-gradient(120deg,#2ef2c4,#4f8dff 55%,#9b6bff);color:#04050d;font-weight:700}',
 
         /* ---- Мобильные / узкие экраны ---- */
-        '@media (max-width:900px){.aur-root{font-size:.66em}.aur-hero{min-height:22em;padding-top:2em}.aur-hero__title{font-size:2.4em}.aur-kb{width:24em}}',
-        '@media (max-width:640px){.aur-search{flex-direction:column}.aur-kb{width:100%}.aur-pane{margin-left:0;margin-top:1em}.aur-bar__actions{overflow:hidden}}'
+        '@media (max-width:900px){.aur-root{font-size:.66em}.aur-hero{min-height:22em;padding-top:2em}.aur-hero__title{font-size:2.4em}}',
+        '@media (max-width:640px){.aur-bar__actions{overflow:hidden}}'
     ].join('\n');
 
     var FONTS_URL = 'https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@700;800&display=swap';
@@ -966,26 +992,6 @@
         }
     };
 
-    /* История поисковых запросов */
-    var SearchHistory = {
-        key: NS + 'search_history',
-        max: 24,
-        list: function () {
-            var l;
-            try { l = Lampa.Storage.get(this.key, '[]'); } catch (e) { l = []; }
-            if (typeof l === 'string') { try { l = JSON.parse(l); } catch (e) { l = []; } }
-            return isArray(l) ? l.filter(function (a) { return typeof a === 'string' && a; }).slice(0, this.max) : [];
-        },
-        add: function (q) {
-            q = String(q || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
-            if (q.length < 2) return;
-            var l = this.list().filter(function (a) { return a.toLowerCase() !== q.toLowerCase(); });
-            l.unshift(q);
-            try { Lampa.Storage.set(this.key, l.slice(0, this.max)); } catch (e) {}
-        },
-        clear: function () { try { Lampa.Storage.set(this.key, []); } catch (e) {} }
-    };
-
     /* ==================================================================
      *  Библиотека Lampa: закладки, история, «Продолжить просмотр»
      * ================================================================== */
@@ -1052,24 +1058,6 @@
                 var v = Lampa.Timeline.watched(item, true);
                 return v && v.percent ? { percent: Math.max(2, Math.min(100, v.percent)) } : null;
             } catch (e) { return null; }
-        },
-
-        searchLocal: function (q) {
-            q = String(q || '').toLowerCase();
-            if (q.length < 2) return [];
-            var pool = [], seen = {};
-            var types = ['book', 'like', 'wath', 'history'];
-            for (var t = 0; t < types.length; t++) pool = pool.concat(this.get(types[t]));
-            var cols = Collections.all();
-            for (var c = 0; c < cols.length; c++) pool = pool.concat(normalizeList(cols[c].items));
-            var out = [];
-            for (var i = 0; i < pool.length; i++) {
-                var it = pool[i], k = keyOf(it);
-                if (seen[k]) continue;
-                var hay = [it.title, it.name, it.original_title, it.original_name].join(' ').toLowerCase();
-                if (hay.indexOf(q) >= 0) { seen[k] = true; out.push(it); }
-            }
-            return out.slice(0, 30);
         }
     };
 
@@ -1087,19 +1075,6 @@
                 source: item.source || 'tmdb'
             });
         } catch (e) { log('open full', e); }
-    }
-
-    function openPerson(person) {
-        try {
-            Lampa.Activity.push({
-                url: '',
-                title: person.name || T('person'),
-                component: 'actor',
-                id: person.id,
-                job: (person.known_for_department || 'acting').toLowerCase(),
-                source: 'tmdb'
-            });
-        } catch (e) { log('open person', e); }
     }
 
     /* ==================================================================
@@ -1770,9 +1745,10 @@
                     '<img class="aur-card__img" alt="">' +
                     (rate ? '<div class="aur-card__rate' + (rate < 5.5 ? ' is-low' : '') + '">' + rate.toFixed(1) + '</div>' : '') +
                     (type === 'tv' && !wide ? '<div class="aur-card__type">TV</div>' : '') +
+                    (wide ? '<div class="aur-card__overlay"><div class="aur-card__otitle">' + esc(title) + '</div><div class="aur-card__ometa">' + esc(meta.join(' · ')) + '</div></div>' : '') +
                     (prog && prog.percent ? '<div class="aur-card__progress"><div style="width:' + prog.percent + '%"></div></div>' : '') +
                 '</div>' +
-                '<div class="aur-card__info"><div class="aur-card__title">' + esc(title) + '</div><div class="aur-card__meta">' + esc(meta.join(' · ')) + '</div></div>' +
+                (wide ? '' : '<div class="aur-card__info"><div class="aur-card__title">' + esc(title) + '</div><div class="aur-card__meta">' + esc(meta.join(' · ')) + '</div></div>') +
             '</div>');
         el._aurItem = item;
         this.bind(el,
@@ -2029,7 +2005,6 @@
     HomePage.prototype.renderNav = function () {
         var app = this.app;
         var links = [
-            { id: 'search', icon: 'search', page: 'search', params: {} },
             { id: 'popular', icon: 'popular', page: 'catalog', params: { kind: 'popular' } },
             { id: 'fresh', icon: 'fresh', page: 'catalog', params: { kind: 'fresh' } },
             { id: 'top', icon: 'top', page: 'catalog', params: { kind: 'top' } },
@@ -2042,7 +2017,7 @@
         var track = wrap.firstChild, items = [];
         for (var i = 0; i < links.length; i++) {
             (function (l) {
-                var el = dom('<div class="aur-chip aur-chip--nav selector">' + icon(l.icon) + '<span></span></div>');
+                var el = dom('<div class="aur-chip aur-chip--nav selector"><div class="aur-chip__bubble">' + icon(l.icon) + '</div><span></span></div>');
                 el.lastChild.textContent = T(l.id);
                 app.bind(el, function () { app.go(l.page, l.params, T(l.id)); });
                 track.appendChild(el);
@@ -2211,6 +2186,8 @@
         var type = typeOf(item);
         this.heroKicker.textContent = fromList ? T('trending') : T('recommended');
         this.heroTitle.textContent = titleOf(item);
+        removeClass(this.heroTitle, 'has-logo');
+        this.loadHeroLogo(item);
         cleanNode(this.heroMeta);
         var parts = [];
         if (item.vote_average) parts.push('<span class="aur-hero__rate">★ ' + Number(item.vote_average).toFixed(1) + '</span>');
@@ -2227,6 +2204,32 @@
         void this.heroEl.offsetWidth;
         addClass(this.heroEl, 'is-swap');
         this.app.setBackdrop(item);
+    };
+
+    /* Логотип фильма из TMDB вместо текстового названия */
+    HomePage.prototype.loadHeroLogo = function (item) {
+        var self = this;
+        var show = function () {
+            if (self.dead || self.heroItem !== item || !item._aurLogo) return;
+            var img = new Image();
+            img.className = 'aur-hero__logo';
+            img.alt = titleOf(item);
+            img.onload = function () {
+                img.onload = img.onerror = null;
+                if (self.dead || self.heroItem !== item) return;
+                self.heroTitle.textContent = '';
+                self.heroTitle.appendChild(img);
+                addClass(self.heroTitle, 'has-logo');
+            };
+            img.onerror = function () { img.onload = img.onerror = null; item._aurLogo = ''; };
+            img.src = item._aurLogo;
+        };
+        if (item._aurLogo !== undefined) { show(); return; }
+        var lang = String(tmdbLang()).slice(0, 2);
+        this.app.net.tmdb(typeOf(item) + '/' + item.id + '/images', { include_image_language: lang + ',en,null' }, function (json) {
+            item._aurLogo = pickLogo({ images: json }) || '';
+            show();
+        }, function () { item._aurLogo = ''; }, 24 * 3600 * 1000);
     };
 
     HomePage.prototype.updateBook = function () {
@@ -2597,376 +2600,6 @@
     GenresPage.prototype.onResize = function () { this.layout(true); };
 
     /* ==================================================================
-     *  Поиск: экранная клавиатура, живые результаты, несколько источников
-     * ================================================================== */
-
-    var KB = {
-        ru: [
-            ['А', 'Б', 'В', 'Г', 'Д', 'Е', 'Ё', 'Ж', 'З', 'И', 'Й'],
-            ['К', 'Л', 'М', 'Н', 'О', 'П', 'Р', 'С', 'Т', 'У', 'Ф'],
-            ['Х', 'Ц', 'Ч', 'Ш', 'Щ', 'Ъ', 'Ы', 'Ь', 'Э', 'Ю', 'Я'],
-            ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-']
-        ],
-        en: [
-            ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'],
-            ['L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V'],
-            ['W', 'X', 'Y', 'Z', '.', ',', ':', '!', '?', '&', "'"],
-            ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-']
-        ]
-    };
-
-    function SearchPage(app, params) {
-        Page.call(this, app, params);
-        addClass(this.el, 'aur-page--fill');
-        this.query = params.query || '';
-        this.layoutName = langCode() === 'ru' ? 'ru' : 'en';
-        this.token = 0;
-        this.kbRows = [];
-        this.lastKbRow = 0;
-        this.results = {};
-        this.slots = {};
-        var self = this;
-        this.live = debounce(function () { if (!self.dead) self.search(false); }, 650);
-
-        this.wrap = dom('<div class="aur-search"><div class="aur-kb"><div class="aur-kb__field">' + icon('search') +
-            '<div class="aur-kb__value"></div></div><div class="aur-kb__keys"></div></div><div class="aur-pane"><div class="aur-pane__inner"></div></div></div>');
-        this.valueEl = qs(this.wrap, '.aur-kb__value');
-        this.keysEl = qs(this.wrap, '.aur-kb__keys');
-        this.pane = qs(this.wrap, '.aur-pane');
-        this.inner = qs(this.wrap, '.aur-pane__inner');
-        this.inner.style.paddingBottom = '6em';
-        this.el.appendChild(this.wrap);
-
-        var order = ['hint', 'suggest', 'history', 'popular', 'movie', 'tv', 'person', 'local', 'status'];
-        for (var i = 0; i < order.length; i++) {
-            this.slots[order[i]] = { el: dom('<div></div>'), row: null };
-            this.inner.appendChild(this.slots[order[i]].el);
-        }
-        this.buildKeys();
-        this.renderValue();
-    }
-    inherit(SearchPage);
-
-    SearchPage.prototype.title = function () { return T('search'); };
-    SearchPage.prototype.subtitle = function () { return this.query ? '«' + this.query + '»' : T('search_hint'); };
-
-    SearchPage.prototype.actions = function () {
-        var self = this, acts = [{ icon: 'keyboard', label: T('system_keyboard'), run: function () { self.systemKeyboard(); } }];
-        if (Lampa.Search && typeof Lampa.Search.open === 'function') {
-            acts.push({ icon: 'globe', label: T('search_everywhere'), run: function () {
-                if (self.query) SearchHistory.add(self.query);
-                try { Lampa.Search.open({ input: self.query }); } catch (e) { log('lampa search', e); }
-            } });
-        }
-        acts.push({ icon: 'trash', label: T('clear_history'), run: function () {
-            SearchHistory.clear();
-            self.app.notify(T('saved'));
-            if (!self.query) self.renderIdle();
-        } });
-        return acts;
-    };
-
-    SearchPage.prototype.buildKeys = function () {
-        var self = this, app = this.app;
-        cleanNode(this.keysEl);
-        this.kbRows = [];
-        var rows = KB[this.layoutName];
-        var addKey = function (rowEl, list, label, fn, cls) {
-            var k = dom('<div class="aur-key selector' + (cls ? ' ' + cls : '') + '">' + label + '</div>');
-            app.bind(k, fn);
-            rowEl.appendChild(k);
-            list.push(k);
-            return k;
-        };
-        for (var r = 0; r < rows.length; r++) {
-            var rowEl = dom('<div class="aur-kb__row"></div>');
-            var items = [];
-            for (var c = 0; c < rows[r].length; c++) {
-                (function (ch) { addKey(rowEl, items, esc(ch), function () { self.type(ch); }); })(rows[r][c]);
-            }
-            this.keysEl.appendChild(rowEl);
-            this.kbRows.push(items);
-        }
-        var ctl = dom('<div class="aur-kb__row"></div>');
-        var citems = [];
-        addKey(ctl, citems, this.layoutName === 'ru' ? 'EN' : 'RU', function () {
-            self.layoutName = self.layoutName === 'ru' ? 'en' : 'ru';
-            var row = app.row, col = app.col;
-            self.buildKeys();
-            self.layout();
-            if (app.zone === 'main') app.focusMain(row, col, true);
-        });
-        addKey(ctl, citems, icon('space'), function () { self.type(' '); }, 'aur-key--wide');
-        addKey(ctl, citems, icon('backspace'), function () { self.erase(); });
-        addKey(ctl, citems, icon('trash'), function () { self.setQuery(''); });
-        addKey(ctl, citems, icon('search'), function () { self.submit(); }, 'aur-key--accent');
-        this.keysEl.appendChild(ctl);
-        this.kbRows.push(citems);
-    };
-
-    SearchPage.prototype.renderValue = function () {
-        if (this.query) {
-            this.valueEl.textContent = this.query;
-            this.valueEl.appendChild(dom('<span class="aur-kb__caret"></span>'));
-            removeClass(this.valueEl, 'is-empty');
-        } else {
-            this.valueEl.textContent = T('search_hint');
-            addClass(this.valueEl, 'is-empty');
-        }
-        if (this.current()) this.app.updateSubtitle();
-    };
-
-    SearchPage.prototype.type = function (ch) {
-        if (this.query.length >= 80) return;
-        if (ch === ' ' && (!this.query || / $/.test(this.query))) return;
-        var lower = this.query.length && !/[\s\-]$/.test(this.query);
-        this.query += lower ? ch.toLowerCase() : ch;
-        this.renderValue();
-        this.live();
-    };
-
-    SearchPage.prototype.erase = function () {
-        if (!this.query) return;
-        this.query = this.query.slice(0, -1);
-        this.renderValue();
-        if (this.query) this.live(); else { this.live.cancel(); this.renderIdle(); }
-    };
-
-    SearchPage.prototype.setQuery = function (q, now) {
-        this.query = String(q || '').slice(0, 80);
-        this.renderValue();
-        if (!this.query) { this.live.cancel(); this.renderIdle(); return; }
-        if (now) { this.live.cancel(); this.search(true); } else this.live();
-    };
-
-    SearchPage.prototype.submit = function () {
-        if (!this.query.replace(/\s+/g, '')) return;
-        SearchHistory.add(this.query);
-        this.live.cancel();
-        this.search(true);
-    };
-
-    SearchPage.prototype.systemKeyboard = function () {
-        var self = this;
-        this.app.prompt(T('search'), this.query, function (v) { self.setQuery(v, true); SearchHistory.add(v); });
-    };
-
-    SearchPage.prototype.start = function () {
-        if (this.query) this.search(true);
-        else this.renderIdle();
-    };
-
-    SearchPage.prototype.clearSlots = function () {
-        for (var k in this.slots) { cleanNode(this.slots[k].el); this.slots[k].row = null; }
-    };
-
-    SearchPage.prototype.chips = function (slot, title, list, iconName) {
-        var self = this, app = this.app;
-        if (!list.length) { cleanNode(this.slots[slot].el); this.slots[slot].row = null; return; }
-        var s = app.section(title);
-        var row = app.track(s, list, {
-            count: false,
-            build: function (text) {
-                var el = dom('<div class="aur-chip selector">' + icon(iconName || 'search') + '<span></span></div>');
-                el.lastChild.textContent = text;
-                app.bind(el, function () { SearchHistory.add(text); self.setQuery(text, true); });
-                return el;
-            }
-        });
-        cleanNode(this.slots[slot].el);
-        this.slots[slot].el.appendChild(s.el);
-        this.slots[slot].row = row;
-    };
-
-    SearchPage.prototype.renderIdle = function () {
-        var self = this, app = this.app;
-        this.token++;
-        this.clearSlots();
-        this.chips('history', T('search_history'), SearchHistory.list(), 'history');
-        var hint = dom('<div class="aur-hint"></div>');
-        hint.textContent = T('search_hint');
-        this.slots.hint.el.appendChild(hint);
-        var token = this.token;
-        app.net.tmdb('trending/all/day', {}, function (json) {
-            if (self.dead || token !== self.token) return;
-            var seen = {}, titles = [];
-            var list = normalizeList(json.results);
-            for (var i = 0; i < list.length && titles.length < 14; i++) {
-                var t = titleOf(list[i]);
-                if (t && !seen[t.toLowerCase()]) { seen[t.toLowerCase()] = true; titles.push(t); }
-            }
-            self.chips('popular', T('search_popular'), titles, 'popular');
-            self.layout(true);
-        }, function () {}, 60 * 60 * 1000);
-        this.layout(true);
-    };
-
-    SearchPage.prototype.search = function (final) {
-        var self = this, app = this.app;
-        var q = this.query.replace(/^\s+|\s+$/g, '');
-        if (q.length < 2) { if (!q) this.renderIdle(); return; }
-        this.token++;
-        var token = this.token;
-        this.results = { movie: { items: [], seen: {}, page: 0, pages: 1, loading: false }, tv: { items: [], seen: {}, page: 0, pages: 1, loading: false }, person: { items: [], seen: {}, page: 0, pages: 1, loading: false } };
-        this.pending = 3;
-        this.clearSlots();
-        var st = dom('<div class="aur-hint"></div>');
-        st.textContent = T('loading');
-        this.slots.status.el.appendChild(st);
-
-        var local = Library.searchLocal(q);
-        if (local.length) this.fillCards('local', T('in_library'), local);
-
-        var histMatches = SearchHistory.list().filter(function (h) { return h.toLowerCase().indexOf(q.toLowerCase()) === 0 && h.toLowerCase() !== q.toLowerCase(); }).slice(0, 4);
-        this.histMatches = histMatches;
-        if (histMatches.length) this.chips('suggest', T('suggestions'), histMatches, 'history');
-        this.layout(true);
-
-        this.loadSource('movie', q, token);
-        this.loadSource('tv', q, token);
-        this.loadSource('person', q, token);
-    };
-
-    SearchPage.prototype.loadSource = function (kind, q, token) {
-        var self = this, app = this.app;
-        var r = this.results[kind];
-        if (!r || r.loading || r.page >= r.pages || r.page >= 20) return;
-        r.loading = true;
-        var next = r.page + 1;
-        app.net.tmdb('search/' + kind, { query: q, page: next, include_adult: 'false' }, function (json) {
-            if (self.dead || token !== self.token) return;
-            r.loading = false;
-            r.page = next;
-            r.pages = json.total_pages || 1;
-            var list = isArray(json.results) ? json.results : [];
-            if (kind === 'person') {
-                for (var i = 0; i < list.length; i++) {
-                    var p = list[i];
-                    if (p && p.id && !r.seen[p.id]) { r.seen[p.id] = true; r.items.push(p); }
-                }
-            } else {
-                r.items = r.items.concat(normalizeList(list, kind, r.seen));
-            }
-            self.renderSource(kind, q, token);
-            if (next === 1) self.sourceDone(q, token);
-        }, function () {
-            if (self.dead || token !== self.token) return;
-            r.loading = false;
-            if (next === 1) { r.failed = true; self.sourceDone(q, token); }
-            else app.notify(T('load_error'));
-        }, 5 * 60 * 1000);
-    };
-
-    SearchPage.prototype.renderSource = function (kind, q, token) {
-        var self = this, app = this.app;
-        var r = this.results[kind];
-        var title = kind === 'movie' ? T('movies') : kind === 'tv' ? T('tv') : T('persons');
-        if (!r.items.length) { cleanNode(this.slots[kind].el); this.slots[kind].row = null; this.layout(true); return; }
-        var row;
-        if (kind === 'person') {
-            var s = app.section(title);
-            row = app.track(s, r.items, {
-                build: function (p) {
-                    var el = dom('<div class="aur-person selector"><div class="aur-person__photo"><div class="aur-card__ph">' + esc(initials(p.name)) + '</div><img class="aur-card__img" alt=""></div><div class="aur-person__name"></div></div>');
-                    el.lastChild.textContent = p.name || '';
-                    app.lazy.observe(el.querySelector('img'), p.profile_path ? tmdbImg(p.profile_path, 'w185') : '');
-                    app.bind(el, function () { SearchHistory.add(self.query); openPerson(p); });
-                    return el;
-                }
-            });
-            cleanNode(this.slots[kind].el);
-            this.slots[kind].el.appendChild(s.el);
-            this.slots[kind].row = row;
-        } else {
-            row = this.fillCards(kind, title, r.items);
-        }
-        row.more = function () { self.loadSource(kind, q, token); };
-        if (kind !== 'person') this.updateSuggest();
-        this.layout(true);
-    };
-
-    SearchPage.prototype.fillCards = function (slot, title, items) {
-        var self = this, app = this.app;
-        var s = app.section(title);
-        var row = app.track(s, items, { onEnter: function (item) { SearchHistory.add(self.query); openFull(item); } });
-        cleanNode(this.slots[slot].el);
-        this.slots[slot].el.appendChild(s.el);
-        this.slots[slot].row = row;
-        return row;
-    };
-
-    /* Автодополнение: история + самые популярные названия из ответов (без дублей) */
-    SearchPage.prototype.updateSuggest = function () {
-        var pool = this.results.movie.items.concat(this.results.tv.items);
-        pool.sort(function (a, b) { return (b.popularity || 0) - (a.popularity || 0); });
-        var seen = {}, out = [];
-        var q = this.query.toLowerCase();
-        var push = function (t) {
-            if (!t) return;
-            var k = t.toLowerCase();
-            if (seen[k] || k === q) return;
-            seen[k] = true;
-            out.push(t);
-        };
-        for (var i = 0; i < (this.histMatches || []).length; i++) push(this.histMatches[i]);
-        for (var j = 0; j < pool.length && out.length < 10; j++) push(titleOf(pool[j]));
-        if (this.slots.suggest.row && this.app.focused && this.slots.suggest.row.items.indexOf(this.app.focused) >= 0) return;
-        this.chips('suggest', T('suggestions'), out, 'search');
-    };
-
-    SearchPage.prototype.sourceDone = function (q, token) {
-        this.pending--;
-        if (this.pending > 0) return;
-        cleanNode(this.slots.status.el);
-        this.slots.status.row = null;
-        var r = this.results;
-        var any = r.movie.items.length || r.tv.items.length || r.person.items.length || this.slots.local.row;
-        if (!any) {
-            var allFailed = r.movie.failed && r.tv.failed && r.person.failed;
-            var self = this;
-            var m = this.app.message(allFailed ? T('no_source') : T('nothing'), allFailed ? T('retry') : null, function () { self.search(true); });
-            this.slots.status.el.appendChild(m.el);
-            if (m.button) this.slots.status.row = { el: m.el, items: [m.button] };
-        }
-        this.layout(true);
-    };
-
-    SearchPage.prototype.layout = function (keep) {
-        var self = this;
-        var rows = [];
-        for (var i = 0; i < this.kbRows.length; i++) {
-            rows.push({ items: this.kbRows[i], pane: 'kb', pin: 0, el: this.keysEl, scroller: this.pane,
-                rightTo: function () { return self.firstResultRow(); },
-                onFocus: (function (idx) { return function () { self.lastKbRow = idx; }; })(i) });
-        }
-        var order = ['suggest', 'history', 'popular', 'movie', 'tv', 'person', 'local', 'status'];
-        var kbCount = rows.length;
-        for (var j = 0; j < order.length; j++) {
-            var row = this.slots[order[j]].row;
-            if (!row) continue;
-            row.pane = 'res';
-            row.scroller = this.pane;
-            row.leftTo = function () { return Math.min(self.lastKbRow, kbCount - 1); };
-            rows.push(row);
-        }
-        this.rows = rows;
-        this.commit(keep);
-    };
-
-    SearchPage.prototype.firstResultRow = function () {
-        for (var i = 0; i < this.rows.length; i++) if (this.rows[i].pane === 'res') return i;
-        return null;
-    };
-
-    SearchPage.prototype.resume = function () { this.layout(true); };
-
-    SearchPage.prototype.destroy = function () {
-        this.live.cancel();
-        this.token++;
-        Page.prototype.destroy.call(this);
-    };
-
-    /* ==================================================================
      *  Коллекции: список
      * ================================================================== */
 
@@ -3329,7 +2962,6 @@
     PAGES.home = HomePage;
     PAGES.catalog = CatalogPage;
     PAGES.genres = GenresPage;
-    PAGES.search = SearchPage;
     PAGES.collections = CollectionsPage;
     PAGES.collection = CollectionPage;
     PAGES.favorites = FavoritesPage;
@@ -3473,9 +3105,6 @@
             if (map[e.action]) {
                 e.abort();
                 openPage('catalog', { kind: map[e.action] }, T(map[e.action]));
-            } else if (e.action === 'search') {
-                e.abort();
-                openPage('search', {}, T('search'));
             } else if (e.action === 'main' && !OriginalMain && replaceMainEnabled()) {
                 e.abort();
                 openPage('home', {}, T('home'));
@@ -3543,13 +3172,19 @@
             img.src = logo;
         }
 
-        var headEl = fs.querySelector('.full-start-new__head');
-        if (headEl) {
-            var type = dom('<span class="aur-full__type"></span>');
-            type.textContent = typeOf(movie) === 'tv' ? T('series') : T('movie');
-            headEl.insertBefore(type, headEl.firstChild);
-            removeClass(headEl, 'hide');
+        /* Тип · жанры — строка под логотипом */
+        var meta = dom('<div class="aur-full__meta"></div>');
+        var kind = dom('<span class="aur-full__kind"></span>');
+        kind.textContent = typeOf(movie) === 'tv' ? T('series') : T('movie');
+        meta.appendChild(kind);
+        var genres = isArray(movie.genres) ? movie.genres.slice(0, 3) : [];
+        for (var g = 0; g < genres.length; g++) {
+            if (!genres[g] || !genres[g].name) continue;
+            var gs = document.createElement('span');
+            gs.textContent = genres[g].name.charAt(0).toUpperCase() + genres[g].name.slice(1);
+            meta.appendChild(gs);
         }
+        if (titleEl && titleEl.parentNode) titleEl.parentNode.insertBefore(meta, titleEl.nextSibling);
 
         var details = fs.querySelector('.full-start-new__details');
         if (details && details.parentNode && movie.overview) {
@@ -3591,7 +3226,8 @@
         });
         Lampa.Listener.follow('activity', function (e) {
             if (!e || e.type !== 'start' || !themeOn()) return;
-            if (isAuroraObject(e.object)) return;
+            if (isAuroraObject(e.object)) { removeClass(document.body, 'aurora-on-full'); return; }
+            toggleClass(document.body, 'aurora-on-full', e.component === 'full');
             if (e.component === 'full' && e.object && e.object.card && e.object.card.backdrop_path) Stage.setItem(e.object.card);
             else Stage.clear();
         });
