@@ -1,6 +1,6 @@
 /*!
  * ANDRPROD — premium interface plugin for Lampa
- * Version: 1.0.7
+ * Version: 1.0.8
  *
  * Install: Lampa → Settings → Extensions → Add plugin → URL of andrprod.js
  *
@@ -17,7 +17,7 @@
 
     // Version: raised with every build (1.0.1, 1.0.2, 1.0.3 ...) and shown next to the logo,
     // so it is easy to see which file is installed.
-    var VERSION = '1.0.7';
+    var VERSION = '1.0.8';
     // Where this file was loaded from: lets the plugin manager find (and protect) ANDRPROD in the list.
     var SELF_SRC = (function () {
         try { return String((document.currentScript && document.currentScript.src) || ''); } catch (e) { return ''; }
@@ -1300,12 +1300,13 @@
     var Launcher = {
         items: function () {
             var list = Head.items().filter(function (n) { return n.id !== 'main'; }).map(function (n) {
-                return { id: n.id, title: n.title, icon: G[{ movie: 'clapper', tv: 'series', anime: 'anime', cartoon: 'cartoon', iptv: 'tvon', live: 'live' }[n.id]] || n.icon, run: n.run };
+                return { id: n.id, title: n.title, icon: G[{ movie: 'clapper', tv: 'series', anime: 'anime', cartoon: 'cartoon', iptv: 'tvon', services: 'reel', live: 'live' }[n.id]] || n.icon, run: n.run };
             });
+            // streaming first: it is what people look for on a TV
+            for (var si = 0; si < list.length; si++) if (list[si].id === 'services') { list.unshift(list.splice(si, 1)[0]); break; }
             list.splice(Math.min(5, list.length), 0,
                 { id: 'mood', title: tr('andr_chip_mood'), icon: G.smile, run: function () { Picker.open('mood'); } },
-                { id: 'tonight', title: tr('andr_tonight'), icon: G.dice, run: function () { ProfilePage.open('tonight'); } },
-                { id: 'services', title: tr('andr_services'), icon: G.tvon, run: function () { Tiles.page(); } }
+                { id: 'tonight', title: tr('andr_tonight'), icon: G.dice, run: function () { ProfilePage.open('tonight'); } }
             );
             return list;
         },
@@ -1331,7 +1332,7 @@
         }
     };
 
-    var NAV_G = { main: 'home', movie: 'clapper', tv: 'series', anime: 'anime', cartoon: 'cartoon', iptv: 'tvon', live: 'live' };
+    var NAV_G = { main: 'home', movie: 'clapper', tv: 'series', anime: 'anime', cartoon: 'cartoon', iptv: 'tvon', services: 'reel', live: 'live' };
 
     /** Menu icon for the chosen icon set: classic line icons or the cinema set. */
     function navIcon(id, base) {
@@ -1357,6 +1358,7 @@
                 });
             }
         },
+        { id: 'services', icon: 'tv', title: 'andr_services', run: function () { Tiles.page(); } },
         { id: 'live', icon: 'live', title: 'andr_streams', run: function () { Twitch.openPage(); } }
     ];
 
@@ -4371,7 +4373,7 @@
 
     var TILE_ROWS = [
         {
-            key: 'ua', title: 'andr_t_ua', index: 4, items: [
+            key: 'ua', title: 'andr_t_ua', index: 2, items: [
                 { name: 'Київстар ТБ', pf: 'kyivstar', net: '8582' },
                 { name: 'MEGOGO', pf: 'megogo', img: LOGO_MEGOGO },
                 { name: 'SWEET.TV', pf: 'sweettv', img: LOGO_SWEETTV },
@@ -4385,7 +4387,7 @@
             ]
         },
         {
-            key: 'world', title: 'andr_t_world', index: 5, items: [
+            key: 'world', title: 'andr_t_world', index: 3, items: [
                 { name: 'Netflix', net: '213' },
                 { name: 'Disney+', net: '2739' },
                 { name: 'HBO', net: '49' },
@@ -4409,7 +4411,7 @@
             ]
         },
         {
-            key: 'kids', title: 'andr_t_kids', index: 16, items: [
+            key: 'kids', title: 'andr_t_kids', index: 4, items: [
                 { name: 'Cartoon Network', net: '56' },
                 { name: 'Nickelodeon', net: '13' },
                 { name: 'Disney Channel', net: '54' }
