@@ -1,6 +1,6 @@
 /*!
  * ANDRPROD — premium interface plugin for Lampa
- * Version: 1.1.2
+ * Version: 1.1.3
  *
  * Install: Lampa → Settings → Extensions → Add plugin → URL of andrprod.js
  *
@@ -17,7 +17,7 @@
 
     // Version: raised with every build (1.0.1, 1.0.2, 1.0.3 ...) and shown next to the logo,
     // so it is easy to see which file is installed.
-    var VERSION = '1.1.2';
+    var VERSION = '1.1.3';
     // Where this file was loaded from: lets the plugin manager find (and protect) ANDRPROD in the list.
     var SELF_SRC = (function () {
         try { return String((document.currentScript && document.currentScript.src) || ''); } catch (e) { return ''; }
@@ -433,7 +433,7 @@
         andr_s_region: ['Регион стриминговых подборок', 'Регіон стрімінгових підбірок', 'Streaming rows region'],
         andr_s_plugins: ['Другие интерфейсы и плагины', 'Інші інтерфейси та плагіни', 'Other interfaces and plugins'],
         andr_pl_ifaces: ['Другие интерфейсы', 'Інші інтерфейси', 'Other interfaces'],
-        andr_pl_ifaces_text: ['Плагины, которые меняют вид Lampa (темы, Netflix/Apple TV-стили и т. п.). Вместе с ANDRPROD они могут спорить за оформление. ANDRPROD сам ничего не выключает и не удаляет — решаете вы. Если плагин попал сюда по ошибке, нажмите «Не интерфейс».', 'Плагіни, що змінюють вигляд Lampa (теми, Netflix/Apple TV-стилі тощо). Разом з ANDRPROD вони можуть конфліктувати за оформлення. ANDRPROD сам нічого не вимикає і не видаляє — вирішуєте ви. Якщо плагін потрапив сюди помилково, натисніть «Не інтерфейс».', 'Plugins that change how Lampa looks (themes, Netflix/Apple TV styles…). They may fight with ANDRPROD over the design. ANDRPROD never turns off or deletes anything by itself — you decide. If a plugin is here by mistake, press «Not an interface».'],
+        andr_pl_ifaces_text: ['Плагины, которые меняют вид Lampa (темы, Netflix/Apple TV-стили и т. п.). Вместе с ANDRPROD они могут спорить за оформление. С автовыключением ANDRPROD выключает только другие интерфейсы (по коду, а не по названию) и никогда — плагины-функции вроде Blue Button. Ничего не удаляет. Включить обратно можно кнопкой у плагина; если плагин попал сюда по ошибке, нажмите «Не интерфейс».', 'Плагіни, що змінюють вигляд Lampa (теми, Netflix/Apple TV-стилі тощо). Разом з ANDRPROD вони можуть конфліктувати за оформлення. З автовимкненням ANDRPROD вимикає лише інші інтерфейси (за кодом, а не за назвою) і ніколи — плагіни-функції на зразок Blue Button. Нічого не видаляє. Увімкнути назад можна кнопкою біля плагіна; якщо плагін потрапив сюди помилково, натисніть «Не інтерфейс».', 'Plugins that change how Lampa looks (themes, Netflix/Apple TV styles…). They may fight with ANDRPROD over the design. With auto turn-off ANDRPROD switches off only other interfaces (by their code, not their name) and never feature plugins such as Blue Button. Nothing is deleted. Turn one back on with its button; if a plugin is here by mistake, press «Not an interface».'],
         andr_pl_others: ['Остальные плагины', 'Інші плагіни', 'Other plugins'],
         andr_pl_is_iface: ['Это интерфейс', 'Це інтерфейс', 'It is an interface'],
         andr_pl_not_iface: ['Не интерфейс', 'Не інтерфейс', 'Not an interface'],
@@ -4015,6 +4015,10 @@
                 });
             }, true));
             if (PluginManager.dirty) b.append(btn(tr('andr_pl_restart'), 'reset', function () { window.location.reload(); }, !on.length));
+            b.append(btn(tr(PluginManager.auto() ? 'andr_pl_auto_on' : 'andr_pl_auto_off'), PluginManager.auto() ? 'check' : 'power', function () {
+                sset('andrprod_pl_auto', !PluginManager.auto());
+                redraw();
+            }));
             if (b.children().length) p.append(b);
             main.append(p);
 
@@ -4059,28 +4063,15 @@
             }
         },
 
-        /** 1.1.2: the auto switch-off is gone. */
-        auto: function () { return false; },
+        /** Auto switch-off of OTHER INTERFACES (1.1.3): on by default; feature plugins are never touched. */
+        auto: function () { var v = sget('andrprod_pl_auto', true); return v !== false && v !== 'false'; },
 
-        /** Turns back on every plugin an older ANDRPROD (1.0.x-1.1.1) switched off by itself. True when it did. */
-        restore: function (all) {
-            var off = PluginManager.autoList();
-            if (!off.length) return false;
-            var back = all.filter(function (p) { return !p.status && off.indexOf(PluginManager.bare(p.url)) >= 0; });
-            sset('andrprod_pl_autooff', []);
-            if (!back.length) return false;
-            back.forEach(function (p) { p.status = 1; });
-            PluginManager.save(all);
-            try {
-                Lampa.Select.show({
-                    title: tr('andr_pl_restored') + ': ' + back.map(PluginManager.name).slice(0, 4).join(', '),
-                    items: [{ title: tr('andr_pl_restart'), yes: true }, { title: tr('andr_pl_later') }],
-                    onSelect: function (a) { if (a.yes) window.location.reload(); else Lampa.Controller.toggle('content'); },
-                    onBack: function () { Lampa.Controller.toggle('content'); }
-                });
-            } catch (e) { }
-            return true;
+        /** An interface for sure: the user said so, or the code check found Lampa's own screens restyled. Never the name alone. */
+        sure: function (p) {
+            var key = PluginManager.bare(p.url), m = PluginManager.marks()[key], k = PluginManager.kinds()[key];
+            return m ? m === 'ui' : !!(k && k.ui);
         },
+
         autoList: function () { var l = sget('andrprod_pl_autooff', '[]'); return l instanceof Array ? l : []; },
         keepList: function () { var l = sget('andrprod_pl_keep', '[]'); return l instanceof Array ? l : []; },
 
@@ -4102,20 +4093,50 @@
             setTimeout(function () { window.location.reload(); }, 600);
         },
 
-        /** On start: switch other interfaces off (remembered, reversible), or just warn when auto mode is off. */
+        /**
+         * On start (1.1.3): turns back on what older versions wrongly switched off (feature plugins),
+         * then switches off other interfaces that are on (only «sure» ones, remembered, reversible).
+         */
         warn: function () {
             setTimeout(function () {
                 var all = PluginManager.list();
-                var others = all.filter(function (p) { return p.status && !PluginManager.isSelf(p); });
-                if (PluginManager.restore(all)) return;
+                var others = all.filter(function (p) { return !PluginManager.isSelf(p); });
                 if (!others.length) return;
                 PluginManager.scan(others, function () {
                     var keepL = PluginManager.keepList();
-                    // 1.1.2: never switches anything off by itself; only a daily hint about what the code check calls an interface
-                    var ui = others.filter(function (p) {
-                        var key = PluginManager.bare(p.url), m = PluginManager.marks()[key], k = PluginManager.kinds()[key];
-                        return keepL.indexOf(key) < 0 && (m ? m === 'ui' : !!(k && k.ui));
+                    var off = PluginManager.autoList();
+                    var back = [], down = [];
+                    others.forEach(function (p) {
+                        var key = PluginManager.bare(p.url);
+                        var i = off.indexOf(key);
+                        if (i >= 0 && !PluginManager.sure(p)) {
+                            off.splice(i, 1);
+                            if (!p.status) { p.status = 1; back.push(p); }
+                        }
+                        else if (p.status && PluginManager.auto() && keepL.indexOf(key) < 0 && PluginManager.sure(p)) {
+                            p.status = 0;
+                            if (off.indexOf(key) < 0) off.push(key);
+                            down.push(p);
+                        }
                     });
+                    sset('andrprod_pl_autooff', off);
+                    if (back.length || down.length) {
+                        PluginManager.save(all);
+                        var t = [];
+                        if (down.length) t.push(tr('andr_pl_auto_done') + ': ' + down.map(PluginManager.name).slice(0, 3).join(', '));
+                        if (back.length) t.push(tr('andr_pl_restored') + ': ' + back.map(PluginManager.name).slice(0, 3).join(', '));
+                        try {
+                            Lampa.Select.show({
+                                title: t.join('. '),
+                                items: [{ title: tr('andr_pl_restart'), yes: true }, { title: tr('andr_pl_later') }],
+                                onSelect: function (a) { if (a.yes) window.location.reload(); else Lampa.Controller.toggle('content'); },
+                                onBack: function () { Lampa.Controller.toggle('content'); }
+                            });
+                        } catch (e) { }
+                        return;
+                    }
+                    if (PluginManager.auto()) return;
+                    var ui = others.filter(function (p) { return p.status && keepL.indexOf(PluginManager.bare(p.url)) < 0 && PluginManager.sure(p); });
                     var day = new Date().toISOString().slice(0, 10);
                     if (!ui.length || sget('andrprod_pl_warned', '') === day) return;
                     sset('andrprod_pl_warned', day);
