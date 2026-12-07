@@ -1,6 +1,6 @@
 /*!
  * ANDRPROD — premium interface plugin for Lampa
- * Version: 1.0.8
+ * Version: 1.0.9
  *
  * Install: Lampa → Settings → Extensions → Add plugin → URL of andrprod.js
  *
@@ -17,7 +17,7 @@
 
     // Version: raised with every build (1.0.1, 1.0.2, 1.0.3 ...) and shown next to the logo,
     // so it is easy to see which file is installed.
-    var VERSION = '1.0.8';
+    var VERSION = '1.0.9';
     // Where this file was loaded from: lets the plugin manager find (and protect) ANDRPROD in the list.
     var SELF_SRC = (function () {
         try { return String((document.currentScript && document.currentScript.src) || ''); } catch (e) { return ''; }
@@ -224,7 +224,7 @@
         andr_pf_world: ['Международные платформы', 'Міжнародні платформи', 'International platforms'],
         andr_pf_ru: ['Русскоязычные платформы', 'Російськомовні платформи', 'Russian-language platforms'],
         andr_pf_region: ['регион', 'регіон', 'region'],
-        andr_layout: ['Карточки на главной', 'Картки на головній', 'Home cards'],
+        andr_layout: ['Форма карточек (везде)', 'Форма карток (всюди)', 'Card shape (everywhere)'],
         andr_layout_wide: ['Горизонтальные (кадр + логотип)', 'Горизонтальні (кадр + логотип)', 'Horizontal (still + logo)'],
         andr_layout_poster: ['Вертикальные (постеры)', 'Вертикальні (постери)', 'Vertical (posters)'],
         andr_s_omdb: ['Ключ OMDb (рейтинг IMDb)', 'Ключ OMDb (рейтинг IMDb)', 'OMDb key (IMDb rating)'],
@@ -468,7 +468,7 @@
         andr_cz_creator: ['Режим автора', 'Режим автора', 'Creator mode'],
         andr_cz_reset: ['Сброс', 'Скидання', 'Reset'],
         andr_cz_icons: ['Иконки и запуск', 'Іконки і запуск', 'Icons and startup'],
-        andr_s_icons_text: ['Иконка приложения, иконки меню, плитки 16:9, анимация запуска', 'Іконка застосунку, іконки меню, плитки 16:9, анімація запуску', 'App icon, menu icons, 16:9 tiles, boot animation'],
+        andr_s_icons_text: ['Иконки меню, плитки 16:9, анимация запуска', 'Іконки меню, плитки 16:9, анімація запуску', 'Menu icons, 16:9 tiles, boot animation'],
         andr_appicon: ['Иконка приложения', 'Іконка застосунку', 'App icon'],
         andr_appicon_text: ['Для этого устройства', 'Для цього пристрою', 'For this device'],
         andr_appicon_note: ['Меняется в шапке, на экране загрузки и во вкладке браузера. Значок установленного приложения Lampa на ТВ плагин поменять не может — это делает только сама прошивка/APK.', 'Змінюється в шапці, на екрані завантаження і у вкладці браузера. Значок встановленого застосунку Lampa на ТВ плагін змінити не може — це робить лише сама прошивка/APK.', 'Changes the header, the boot screen and the browser tab. A plugin cannot change the installed Lampa app icon on the TV launcher — only the APK itself can.'],
@@ -990,8 +990,9 @@
             ['glass', ['Стекло', 'Скло', 'Glass'], ['#a78bfa', '#38bdf8'], 'rgba(255,255,255,0.85)', 'shine']
         ],
 
-        current: function () { return String(sget('andrprod_appicon', 'classic') || 'classic'); },
-        url: function () { return String(sget('andrprod_appicon_url', '') || ''); },
+        // the installed app's icon lives in the APK: no plugin can change it, so the logo stays the stock Lampa mark
+        current: function () { return 'classic'; },
+        url: function () { return ''; },
         find: function (id) { return AppIcon.V.filter(function (v) { return v[0] === id; })[0] || AppIcon.V[0]; },
 
         name: function (id) {
@@ -2107,6 +2108,8 @@
                     var items = (json.results || []).filter(function (c) { return c.backdrop_path; }).slice(0, 18);
                     if (!items.length) return call();
                     items.forEach(function (c) { c.source = 'tmdb'; });
+                    // vertical cards chosen: a plain poster row like every other one
+                    if (Cfg.get().layout !== 'wide') return call({ title: tr('andr_r_new_movies'), results: items, url: url, source: 'tmdb', page: 1, total_pages: 2 });
                     call(customRowData({
                         title: tr('andr_r_new_movies'),
                         className: 'andr-row--wide',
@@ -2967,7 +2970,8 @@
                 onCreate: function () {
                     var self = this;
                     (object.section === 'tile' ? function (sec, cb) { cb(Tiles.parts(object.tile || {})); } : Showcase.parts)(object.section, function (list) {
-                        parts = list;
+                        // same card shape as on the home screen
+                        parts = (list || []).map(function (p) { return typeof p === 'function' && !p.andr_wrapped ? wrapCall(p) : p; });
                         Lampa.Api.partNext(parts, 6, self.build.bind(self), self.empty.bind(self));
                     }, object);
                 },
@@ -4065,30 +4069,6 @@
                 range('andr_anim_speed', 'anim_speed', 50, 200, 25, '%');
             }
             else if (tab === 'icons') {
-                // app icon: saved per device, used in the header, boot screen and browser tab
-                var ar = row('andr_appicon', 'andr_appicon_text');
-                ar.addClass('andr-opt--apps');
-                var curIcon = AppIcon.url() ? 'url' : AppIcon.current();
-                AppIcon.V.forEach(function (iv) {
-                    var name = iv[0];
-                    var ab = $('<div class="andr-appbtn selector' + (curIcon === name ? ' is-active' : '') + '"><div class="andr-appbtn__ico">' + AppIcon.svg(name) + '</div><div class="andr-appbtn__name"></div></div>');
-                    ab.find('.andr-appbtn__name').text(AppIcon.name(name));
-                    onEnter(ab, function () { sset('andrprod_appicon', name); sset('andrprod_appicon_url', ''); AppIcon.apply(); redraw(true); });
-                    ar.find('.andr-opt__values').append(ab);
-                });
-                var ub = $('<div class="andr-appbtn selector' + (curIcon === 'url' ? ' is-active' : '') + '"><div class="andr-appbtn__ico">' + (AppIcon.url() ? AppIcon.html() : I.plus) + '</div><div class="andr-appbtn__name"></div></div>');
-                ub.find('.andr-appbtn__name').text(tr('andr_ai_url'));
-                onEnter(ub, function () {
-                    Lampa.Input.edit({ title: tr('andr_ai_url') + ' (URL PNG / SVG)', value: AppIcon.url(), free: true, nosave: true }, function (v) {
-                        sset('andrprod_appicon_url', String(v || '').trim());
-                        AppIcon.apply();
-                        Lampa.Controller.toggle('content');
-                        redraw(true);
-                    });
-                });
-                ar.find('.andr-opt__values').append(ub);
-                p.append($('<div class="andr-panel__text andr-cz__note"></div>').text(tr('andr_appicon_note')));
-
                 choice('andr_nav_icons', 'nav_icons', [
                     { value: 'cinema', title: 'andr_navi_cinema' },
                     { value: 'app', title: 'andr_navi_app' },
