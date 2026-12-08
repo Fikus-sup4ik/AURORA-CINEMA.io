@@ -1,6 +1,6 @@
 /*!
  * ANDRPROD — premium interface plugin for Lampa
- * Version: 1.1.3
+ * Version: 1.1.4
  *
  * Install: Lampa → Settings → Extensions → Add plugin → URL of andrprod.js
  *
@@ -17,7 +17,7 @@
 
     // Version: raised with every build (1.0.1, 1.0.2, 1.0.3 ...) and shown next to the logo,
     // so it is easy to see which file is installed.
-    var VERSION = '1.1.3';
+    var VERSION = '1.1.4';
     // Where this file was loaded from: lets the plugin manager find (and protect) ANDRPROD in the list.
     var SELF_SRC = (function () {
         try { return String((document.currentScript && document.currentScript.src) || ''); } catch (e) { return ''; }
@@ -433,7 +433,7 @@
         andr_s_region: ['Регион стриминговых подборок', 'Регіон стрімінгових підбірок', 'Streaming rows region'],
         andr_s_plugins: ['Другие интерфейсы и плагины', 'Інші інтерфейси та плагіни', 'Other interfaces and plugins'],
         andr_pl_ifaces: ['Другие интерфейсы', 'Інші інтерфейси', 'Other interfaces'],
-        andr_pl_ifaces_text: ['Плагины, которые меняют вид Lampa (темы, Netflix/Apple TV-стили и т. п.). Вместе с ANDRPROD они могут спорить за оформление. С автовыключением ANDRPROD выключает только другие интерфейсы (по коду, а не по названию) и никогда — плагины-функции вроде Blue Button. Ничего не удаляет. Включить обратно можно кнопкой у плагина; если плагин попал сюда по ошибке, нажмите «Не интерфейс».', 'Плагіни, що змінюють вигляд Lampa (теми, Netflix/Apple TV-стилі тощо). Разом з ANDRPROD вони можуть конфліктувати за оформлення. З автовимкненням ANDRPROD вимикає лише інші інтерфейси (за кодом, а не за назвою) і ніколи — плагіни-функції на зразок Blue Button. Нічого не видаляє. Увімкнути назад можна кнопкою біля плагіна; якщо плагін потрапив сюди помилково, натисніть «Не інтерфейс».', 'Plugins that change how Lampa looks (themes, Netflix/Apple TV styles…). They may fight with ANDRPROD over the design. With auto turn-off ANDRPROD switches off only other interfaces (by their code, not their name) and never feature plugins such as Blue Button. Nothing is deleted. Turn one back on with its button; if a plugin is here by mistake, press «Not an interface».'],
+        andr_pl_ifaces_text: ['Плагины, которые меняют вид Lampa (темы, Netflix/Apple TV-стили и т. п.). Вместе с ANDRPROD они могут спорить за оформление. С автовыключением ANDRPROD выключает все другие интерфейсы и плагины-подборки (ряды на главной) — по коду и по названию. Ваши плагины (fikus-sup4ik, Blue Button) не трогаются никогда. Ничего не удаляет. Включить обратно можно кнопкой у плагина; если плагин попал сюда по ошибке, нажмите «Не интерфейс».', 'Плагіни, що змінюють вигляд Lampa (теми, Netflix/Apple TV-стилі тощо). Разом з ANDRPROD вони можуть конфліктувати за оформлення. З автовимкненням ANDRPROD вимикає всі інші інтерфейси і плагіни-добірки (ряди на головній) — за кодом і за назвою. Ваші плагіни (fikus-sup4ik, Blue Button) не чіпаються ніколи. Нічого не видаляє. Увімкнути назад можна кнопкою біля плагіна; якщо плагін потрапив сюди помилково, натисніть «Не інтерфейс».', 'Plugins that change how Lampa looks (themes, Netflix/Apple TV styles…). They may fight with ANDRPROD over the design. With auto turn-off ANDRPROD switches off all other interfaces and collection plugins (home rows), by code and by name. The author’s own plugins (fikus-sup4ik, Blue Button) are never touched. Nothing is deleted. Turn one back on with its button; if a plugin is here by mistake, press «Not an interface».'],
         andr_pl_others: ['Остальные плагины', 'Інші плагіни', 'Other plugins'],
         andr_pl_is_iface: ['Это интерфейс', 'Це інтерфейс', 'It is an interface'],
         andr_pl_not_iface: ['Не интерфейс', 'Не інтерфейс', 'Not an interface'],
@@ -446,9 +446,9 @@
         andr_pl_text: ['Здесь можно выключить или удалить другие плагины — например, другой интерфейс, который спорит с ANDRPROD. Изменения вступают в силу после перезапуска Lampa.', 'Тут можна вимкнути або видалити інші плагіни — наприклад, інший інтерфейс, що конфліктує з ANDRPROD. Зміни діють після перезапуску Lampa.', 'Turn off or remove other plugins here, e.g. another interface that conflicts with ANDRPROD. Changes apply after Lampa restarts.'],
         andr_pl_off_others: ['Выключить все другие', 'Вимкнути всі інші', 'Turn off all others'],
         andr_pl_rm_others: ['Удалить все другие', 'Видалити всі інші', 'Remove all others'],
-        andr_pl_auto_on: ['Автовыключение других интерфейсов: вкл', 'Автовимкнення інших інтерфейсів: увімк', 'Auto turn-off of other interfaces: on'],
-        andr_pl_auto_off: ['Автовыключение других интерфейсов: выкл', 'Автовимкнення інших інтерфейсів: вимк', 'Auto turn-off of other interfaces: off'],
-        andr_pl_auto_done: ['ANDRPROD выключил другие интерфейсы', 'ANDRPROD вимкнув інші інтерфейси', 'ANDRPROD turned off other interfaces'],
+        andr_pl_auto_on: ['Автовыключение интерфейсов и подборок: вкл', 'Автовимкнення інтерфейсів і добірок: увімк', 'Auto turn-off of interfaces and collections: on'],
+        andr_pl_auto_off: ['Автовыключение интерфейсов и подборок: выкл', 'Автовимкнення інтерфейсів і добірок: вимк', 'Auto turn-off of interfaces and collections: off'],
+        andr_pl_auto_done: ['ANDRPROD выключил другие интерфейсы и подборки', 'ANDRPROD вимкнув інші інтерфейси і добірки', 'ANDRPROD turned off other interfaces and collections'],
         andr_pl_restored: ['ANDRPROD снова включил ваши плагины', 'ANDRPROD знову увімкнув ваші плагіни', 'ANDRPROD turned your plugins back on'],
         andr_pl_later: ['Позже', 'Пізніше', 'Later'],
         andr_pl_uninstall: ['Удалить ANDRPROD', 'Видалити ANDRPROD', 'Remove ANDRPROD'],
@@ -3881,9 +3881,18 @@
                 if (re.test(src)) core++;
             });
             var tpl = (src.match(/Template\.add\(\s*['"](full_start_new|full_start|card|card_episode|head|menu|items_line|settings|selectbox|player|card_collection)['"]/g) || []).length;
-            // 1.1.2: no "many CSS rules" check any more: feature plugins with a big UI of their own (Blue Button) are not interfaces
-            return core >= 9 || (tpl >= 1 && core >= 4);
+            // 1.1.4: replacing one of Lampa's own screen templates is enough to be an interface
+            return core >= 9 || tpl >= 1;
         },
+
+        /** 1.1.4: plugins that add their own rows / collections to the home screen. */
+        rows: function (src) { return /ContentRows\.add\s*\(/.test(String(src || '')); },
+
+        /** Names of collection / home-row plugins. */
+        ROWS: /collection|podbor|подбор|добірк|selection|new_?released|novink|новинк|studio|streaming|стрімінг|стриминг|top_?bar|home_?rows|main_?rows|categor/i,
+
+        /** The author's own plugins (Blue Button and the rest): never switched off. */
+        own: function (p) { return /fikus-sup4ik/i.test(String(p.url || '')) || /blue.?button|синя кнопка|синяя кнопка/i.test(String(p.name || '')); },
 
         /** What the user said (marks), else the code check (cached a week), else the name. */
         marks: function () { return obj(sget('andrprod_pl_marks', '{}')); },
@@ -3892,16 +3901,9 @@
             m[PluginManager.bare(p.url)] = kind;
             sset('andrprod_pl_marks', m);
         },
-        kinds: function () { return obj(sget('andrprod_pl_kinds2', '{}')); },
+        kinds: function () { return obj(sget('andrprod_pl_kinds3', '{}')); },
 
-        isIface: function (p) {
-            var key = PluginManager.bare(p.url);
-            var m = PluginManager.marks()[key];
-            if (m) return m === 'ui';
-            var k = PluginManager.kinds()[key];
-            if (k && k.ui) return true;
-            return PluginManager.IFACE.test(String(p.url) + ' ' + (p.name || ''));
-        },
+        isIface: function (p) { return PluginManager.sure(p); },
 
         /** Downloads each plugin once a week and checks its code. done() when every one is checked. */
         scan: function (plugins, done) {
@@ -3917,8 +3919,8 @@
                 var finish = function (src) {
                     if (src !== null) {
                         kinds = PluginManager.kinds();
-                        kinds[PluginManager.bare(p.url)] = { ui: PluginManager.score(src), t: Date.now() };
-                        sset('andrprod_pl_kinds2', kinds);
+                        kinds[PluginManager.bare(p.url)] = { ui: PluginManager.score(src), rows: PluginManager.rows(src), t: Date.now() };
+                        sset('andrprod_pl_kinds3', kinds);
                     }
                     if (!--left) done(true);
                 };
@@ -4066,10 +4068,18 @@
         /** Auto switch-off of OTHER INTERFACES (1.1.3): on by default; feature plugins are never touched. */
         auto: function () { var v = sget('andrprod_pl_auto', true); return v !== false && v !== 'false'; },
 
-        /** An interface for sure: the user said so, or the code check found Lampa's own screens restyled. Never the name alone. */
+        /**
+         * To be switched off (1.1.4): the user's mark wins; the author's own plugins never;
+         * otherwise any interface or collection plugin, by its code or by its name.
+         */
         sure: function (p) {
+            if (PluginManager.isSelf(p)) return false;
             var key = PluginManager.bare(p.url), m = PluginManager.marks()[key], k = PluginManager.kinds()[key];
-            return m ? m === 'ui' : !!(k && k.ui);
+            if (m) return m === 'ui';
+            if (PluginManager.own(p)) return false;
+            if (k && (k.ui || k.rows)) return true;
+            var id = String(p.url || '') + ' ' + String(p.name || '');
+            return PluginManager.IFACE.test(id) || PluginManager.ROWS.test(id);
         },
 
         autoList: function () { var l = sget('andrprod_pl_autooff', '[]'); return l instanceof Array ? l : []; },
