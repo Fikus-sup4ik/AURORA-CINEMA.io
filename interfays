@@ -6,7 +6,7 @@
 (function () {
     'use strict';
 
-    var NEW_URL = 'https://cdn.jsdelivr.net/gh/fikus-sup4ik/aurora-cinema.io@main/interfays.js';
+    var NEW_URL = 'https://fikus-sup4ik.github.io/AURORA-CINEMA.io/interfays.js';
 
     function bare(u) {
         return String(u || '').replace(/^https?:/i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
